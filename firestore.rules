@@ -1,0 +1,1268 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Helpers (Phase 3 Primitives)
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() >= 8 && d.size() <= 32;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'M.syukrinfe@gmail.com';
+    }
+
+    function userExists() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isBootstrappedAdmin() || (
+        isVerified() &&
+        userExists() &&
+        currentUserData().accountStatus == 'ACTIVE'
+      );
+    }
+
+    function hasRole(role) {
+      return isBootstrappedAdmin() || (
+        isActiveUser() &&
+        currentUserData().roles is list &&
+        (role in currentUserData().roles)
+      );
+    }
+
+    function isAdmin() {
+      return hasRole('SYSTEM_ADMIN');
+    }
+
+    function isDirector() {
+      return hasRole('DIRECTOR');
+    }
+
+    function isSaraban() {
+      return hasRole('SARABAN_OFFICER');
+    }
+
+    function isValidRoleList(roles) {
+      return roles is list &&
+        roles.size() >= 1 &&
+        roles.size() <= 4 &&
+        roles.hasOnly(['SYSTEM_ADMIN', 'DIRECTOR', 'SARABAN_OFFICER', 'STAFF']);
+    }
+
+    function isValidUidList(uids, maxLen) {
+      return uids is list &&
+        uids.size() <= maxLen &&
+        (uids.size() == 0 || (uids[0] is string && uids[0].size() <= 128));
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Phase 4 Validation Helpers)
+    // =========================================================================
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'firstName', 'lastName', 'displayName',
+          'position', 'departmentId', 'roles', 'accountStatus',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'prefix', 'firstName', 'lastName', 'displayName',
+          'position', 'departmentId', 'departmentName', 'phone', 'roles',
+          'accountStatus', 'workStatus', 'approvedBy', 'approvedAt',
+          'rejectionReason', 'notificationPrefs', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        (!('prefix' in data) || (data.prefix is string && data.prefix.size() <= 40)) &&
+        data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 100 &&
+        data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 100 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 220 &&
+        data.position is string && data.position.size() >= 1 && data.position.size() <= 150 &&
+        isValidId(data.departmentId) &&
+        (!('departmentName' in data) || (data.departmentName is string && data.departmentName.size() <= 200)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        isValidRoleList(data.roles) &&
+        data.accountStatus in ['PENDING_APPROVAL', 'ACTIVE', 'REJECTED', 'SUSPENDED'] &&
+        (!('workStatus' in data) || data.workStatus in ['ACTIVE', 'ON_LEAVE', 'TRANSFERRED', 'INACTIVE']) &&
+        (!('approvedBy' in data) || (data.approvedBy is string && data.approvedBy.size() <= 128)) &&
+        (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStaffProfile(data) {
+      return data.keys().hasAll([
+          'staffId', 'uid', 'firstName', 'lastName', 'displayName',
+          'position', 'departmentId', 'email', 'workStatus', 'roles',
+          'accountStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'staffId', 'uid', 'prefix', 'firstName', 'lastName', 'displayName',
+          'position', 'departmentId', 'departmentName', 'email', 'phone',
+          'workStatus', 'roles', 'accountStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.staffId) &&
+        isValidId(data.uid) &&
+        data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 100 &&
+        data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 100 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 220 &&
+        data.position is string && data.position.size() >= 1 && data.position.size() <= 150 &&
+        isValidId(data.departmentId) &&
+        (!('departmentName' in data) || (data.departmentName is string && data.departmentName.size() <= 200)) &&
+        (!('prefix' in data) || (data.prefix is string && data.prefix.size() <= 40)) &&
+        data.email is string && data.email.size() <= 200 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+        data.workStatus in ['ACTIVE', 'ON_LEAVE', 'TRANSFERRED', 'INACTIVE'] &&
+        isValidRoleList(data.roles) &&
+        data.accountStatus in ['PENDING_APPROVAL', 'ACTIVE', 'REJECTED', 'SUSPENDED'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDepartment(data) {
+      return data.keys().hasAll(['id', 'code', 'name', 'isActive', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'code', 'name', 'isActive', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 30 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFiscalYear(data) {
+      return data.keys().hasAll(['id', 'yearBE', 'yearAD', 'startDate', 'endDate', 'status', 'isDefault', 'allowBackdatedEdit', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'yearBE', 'yearAD', 'startDate', 'endDate', 'status', 'isDefault', 'allowBackdatedEdit', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.yearBE is int && data.yearBE >= 2560 && data.yearBE <= 2700 &&
+        data.yearAD is int && data.yearAD >= 2017 && data.yearAD <= 2157 &&
+        isValidDateStr(data.startDate) &&
+        isValidDateStr(data.endDate) &&
+        data.status in ['OPEN', 'CLOSED'] &&
+        data.isDefault is bool &&
+        data.allowBackdatedEdit is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInboundDoc(data) {
+      return data.keys().hasAll([
+          'id', 'registerNumber', 'sequenceNumber', 'sourceDocNumber',
+          'documentDate', 'receivedDate', 'senderOrg', 'subject', 'priority',
+          'fiscalYear', 'calendarYear', 'numberingYear', 'numberingPeriodId',
+          'departmentId', 'ownerUid', 'assignedUids', 'authorizedUids',
+          'status', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'registerNumber', 'sequenceNumber', 'sourceDocNumber',
+          'documentDate', 'receivedDate', 'senderOrg', 'recipientName', 'subject',
+          'priority', 'channel', 'documentType', 'fiscalYear', 'calendarYear',
+          'numberingYear', 'numberingPeriodId', 'departmentId', 'departmentName',
+          'ownerUid', 'assignedUids', 'authorizedUids', 'status', 'actionType',
+          'directorInstruction', 'directedByUid', 'directedAt', 'dueDate',
+          'remarks', 'attachmentId', 'attachmentPath', 'attachmentName',
+          'fileVersion', 'latestEndorsementId', 'annotatedAttachmentId',
+          'annotatedAttachmentPath', 'annotatedAttachmentName', 'endorsementVersion',
+          'supportingAttachmentIds', 'relatedOutboundId', 'cancelReason',
+          'cancelledAt', 'cancelledByUid', 'createdAt', 'createdBy',
+          'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        isValidId(data.id) &&
+        data.registerNumber is string && data.registerNumber.size() >= 1 && data.registerNumber.size() <= 64 &&
+        data.sequenceNumber is int && data.sequenceNumber >= 1 &&
+        data.sourceDocNumber is string && data.sourceDocNumber.size() >= 1 && data.sourceDocNumber.size() <= 120 &&
+        isValidDateStr(data.documentDate) &&
+        isValidDateStr(data.receivedDate) &&
+        data.senderOrg is string && data.senderOrg.size() >= 1 && data.senderOrg.size() <= 250 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 500 &&
+        data.priority in ['NORMAL', 'URGENT', 'VERY_URGENT', 'MOST_URGENT'] &&
+        data.fiscalYear is int &&
+        data.calendarYear is int &&
+        data.numberingYear is int &&
+        data.numberingPeriodId is string && data.numberingPeriodId.size() <= 64 &&
+        isValidId(data.departmentId) &&
+        isValidId(data.ownerUid) &&
+        isValidUidList(data.assignedUids, 20) &&
+        isValidUidList(data.authorizedUids, 30) &&
+        data.status in ['DRAFT', 'REGISTERED', 'PROPOSED', 'DIRECTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] &&
+        (!('directorInstruction' in data) || (data.directorInstruction is string && data.directorInstruction.size() <= 1000)) &&
+        (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 1000)) &&
+        (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 260)) &&
+        data.createdAt is timestamp &&
+        isValidId(data.createdBy) &&
+        data.updatedAt is timestamp &&
+        isValidId(data.updatedBy) &&
+        data.version is int && data.version >= 1;
+    }
+
+    function isValidOutboundDoc(data) {
+      return data.keys().hasAll([
+          'id', 'registerNumber', 'officialDocNumber', 'sequenceNumber',
+          'documentDate', 'subject', 'from', 'to', 'requesterName', 'ownerUid',
+          'authorizedUids', 'departmentId', 'fiscalYear', 'calendarYear',
+          'numberingYear', 'numberingPeriodId', 'status', 'createdAt',
+          'createdBy', 'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'registerNumber', 'officialDocNumber', 'sequenceNumber',
+          'documentDate', 'subject', 'from', 'to', 'requesterName', 'ownerUid',
+          'authorizedUids', 'departmentId', 'departmentName', 'fiscalYear',
+          'calendarYear', 'numberingYear', 'numberingPeriodId', 'status',
+          'attachmentId', 'attachmentPath', 'attachmentName', 'fileVersion',
+          'relatedInboundId', 'dispatchChannel', 'dispatchedDate',
+          'dispatchEvidence', 'remarks', 'cancelReason', 'cancelledAt',
+          'cancelledByUid', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        isValidId(data.id) &&
+        data.registerNumber is string && data.registerNumber.size() >= 1 && data.registerNumber.size() <= 64 &&
+        data.officialDocNumber is string && data.officialDocNumber.size() >= 1 && data.officialDocNumber.size() <= 100 &&
+        data.sequenceNumber is int && data.sequenceNumber >= 1 &&
+        isValidDateStr(data.documentDate) &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 500 &&
+        data.from is string && data.from.size() >= 1 && data.from.size() <= 200 &&
+        data.to is string && data.to.size() >= 1 && data.to.size() <= 250 &&
+        data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 200 &&
+        isValidId(data.ownerUid) &&
+        isValidUidList(data.authorizedUids, 30) &&
+        isValidId(data.departmentId) &&
+        data.fiscalYear is int &&
+        data.calendarYear is int &&
+        data.numberingYear is int &&
+        data.numberingPeriodId is string && data.numberingPeriodId.size() <= 64 &&
+        data.status in ['RESERVED', 'ATTACHED', 'VERIFIED', 'DISPATCHED', 'CANCELLED'] &&
+        (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 1000)) &&
+        (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 260)) &&
+        data.createdAt is timestamp &&
+        isValidId(data.createdBy) &&
+        data.updatedAt is timestamp &&
+        isValidId(data.updatedBy) &&
+        data.version is int && data.version >= 1;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'orderNumber', 'sequenceNumber', 'orderDate', 'title',
+          'requesterName', 'ownerUid', 'authorizedUids', 'departmentId',
+          'fiscalYear', 'calendarYear', 'numberingYear', 'numberingPeriodId',
+          'status', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'orderNumber', 'sequenceNumber', 'orderDate', 'title',
+          'requesterName', 'ownerUid', 'authorizedUids', 'departmentId',
+          'departmentName', 'fiscalYear', 'calendarYear', 'numberingYear',
+          'numberingPeriodId', 'status', 'attachmentId', 'attachmentPath',
+          'attachmentName', 'fileVersion', 'amendsOrderId', 'remarks',
+          'cancelReason', 'cancelledAt', 'cancelledByUid', 'createdAt',
+          'createdBy', 'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        isValidId(data.id) &&
+        data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 64 &&
+        data.sequenceNumber is int && data.sequenceNumber >= 1 &&
+        isValidDateStr(data.orderDate) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 500 &&
+        data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 200 &&
+        isValidId(data.ownerUid) &&
+        isValidUidList(data.authorizedUids, 30) &&
+        isValidId(data.departmentId) &&
+        data.fiscalYear is int &&
+        data.calendarYear is int &&
+        data.numberingYear is int &&
+        data.numberingPeriodId is string && data.numberingPeriodId.size() <= 64 &&
+        data.status in ['RESERVED', 'ATTACHED', 'VERIFIED', 'ARCHIVED', 'CANCELLED'] &&
+        data.createdAt is timestamp &&
+        isValidId(data.createdBy) &&
+        data.updatedAt is timestamp &&
+        isValidId(data.updatedBy) &&
+        data.version is int && data.version >= 1;
+    }
+
+    function isValidCertificate(data) {
+      return data.keys().hasAll([
+          'id', 'certificateNumber', 'sequenceNumber', 'certificateType',
+          'recipientName', 'purpose', 'operatorName', 'signerName',
+          'documentDate', 'ownerUid', 'departmentId', 'fiscalYear',
+          'calendarYear', 'numberingYear', 'numberingPeriodId', 'status',
+          'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'certificateNumber', 'sequenceNumber', 'certificateType',
+          'recipientName', 'purpose', 'operatorName', 'signerName',
+          'documentDate', 'ownerUid', 'departmentId', 'departmentName',
+          'fiscalYear', 'calendarYear', 'numberingYear', 'numberingPeriodId',
+          'status', 'attachmentId', 'attachmentPath', 'attachmentName',
+          'fileVersion', 'remarks', 'cancelReason', 'cancelledAt',
+          'cancelledByUid', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'version'
+        ]) &&
+        isValidId(data.id) &&
+        data.certificateNumber is string && data.certificateNumber.size() >= 1 && data.certificateNumber.size() <= 80 &&
+        data.sequenceNumber is int && data.sequenceNumber >= 1 &&
+        data.certificateType is string && data.certificateType.size() >= 1 && data.certificateType.size() <= 150 &&
+        data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 200 &&
+        data.purpose is string && data.purpose.size() >= 1 && data.purpose.size() <= 500 &&
+        data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 200 &&
+        data.signerName is string && data.signerName.size() >= 1 && data.signerName.size() <= 200 &&
+        isValidDateStr(data.documentDate) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.departmentId) &&
+        data.status in ['RESERVED', 'ATTACHED', 'VERIFIED', 'CANCELLED'] &&
+        data.createdAt is timestamp &&
+        isValidId(data.createdBy) &&
+        data.updatedAt is timestamp &&
+        isValidId(data.updatedBy) &&
+        data.version is int && data.version >= 1;
+    }
+
+    function isValidCertBatch(data) {
+      return data.keys().hasAll([
+          'id', 'category', 'projectName', 'quantity', 'startNumber', 'endNumber',
+          'startFormatted', 'endFormatted', 'issuedDate', 'requestId', 'ownerUid',
+          'departmentId', 'fiscalYear', 'calendarYear', 'numberingYear',
+          'numberingPeriodId', 'materializedCount', 'status', 'createdAt',
+          'createdBy', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'category', 'projectName', 'courseName', 'recipientGroup',
+          'quantity', 'startNumber', 'endNumber', 'startFormatted', 'endFormatted',
+          'issuedDate', 'requestId', 'ownerUid', 'requesterName', 'departmentId',
+          'departmentName', 'fiscalYear', 'calendarYear', 'numberingYear',
+          'numberingPeriodId', 'materializedCount', 'status', 'cancelReason',
+          'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ]) &&
+        isValidId(data.id) &&
+        data.category in ['DIPLOMA', 'AWARD'] &&
+        data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 300 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 2000 &&
+        data.startNumber is int && data.startNumber >= 1 &&
+        data.endNumber is int && data.endNumber >= data.startNumber &&
+        data.endNumber == data.startNumber + data.quantity - 1 &&
+        data.startFormatted is string && data.startFormatted.size() <= 80 &&
+        data.endFormatted is string && data.endFormatted.size() <= 80 &&
+        isValidDateStr(data.issuedDate) &&
+        isValidId(data.requestId) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.departmentId) &&
+        data.materializedCount is int && data.materializedCount >= 0 &&
+        data.status in ['ALLOCATED', 'PARTIAL_ITEMS', 'COMPLETED', 'CANCELLED'] &&
+        data.createdAt is timestamp &&
+        isValidId(data.createdBy) &&
+        data.updatedAt is timestamp &&
+        isValidId(data.updatedBy);
+    }
+
+    function isValidCertItem(data) {
+      return data.keys().hasAll([
+          'id', 'batchId', 'category', 'sequenceNumber', 'formattedNumber',
+          'recipientName', 'issuedDate', 'ownerUid', 'departmentId',
+          'fiscalYear', 'numberingYear', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'batchId', 'category', 'sequenceNumber', 'formattedNumber',
+          'recipientName', 'projectName', 'courseName', 'issuedDate', 'ownerUid',
+          'departmentId', 'fiscalYear', 'numberingYear', 'status',
+          'cancelReason', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.batchId) &&
+        data.category in ['DIPLOMA', 'AWARD'] &&
+        data.sequenceNumber is int && data.sequenceNumber >= 1 &&
+        data.formattedNumber is string && data.formattedNumber.size() <= 80 &&
+        data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 200 &&
+        isValidDateStr(data.issuedDate) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.departmentId) &&
+        data.status in ['ISSUED', 'CANCELLED'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll([
+          'id', 'taskTitle', 'directorInstruction', 'assignedByUid', 'ownerUid',
+          'primaryAssigneeUid', 'assignedToUids', 'departmentId', 'fiscalYear',
+          'priority', 'assignedAt', 'dueDate', 'progressPercentage', 'taskStatus',
+          'attachmentIds', 'createdAt', 'updatedAt', 'version'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'relatedInboundId', 'relatedInboundNumber', 'taskTitle',
+          'directorInstruction', 'assignedByUid', 'assignedByName', 'ownerUid',
+          'primaryAssigneeUid', 'primaryAssigneeName', 'assignedToUids',
+          'departmentId', 'departmentName', 'fiscalYear', 'priority',
+          'assignedAt', 'acknowledgedAt', 'dueDate', 'progressPercentage',
+          'taskStatus', 'latestReport', 'attachmentIds', 'approvedBy',
+          'approvedAt', 'revisionFeedback', 'cancelReason', 'createdAt',
+          'updatedAt', 'version'
+        ]) &&
+        isValidId(data.id) &&
+        data.taskTitle is string && data.taskTitle.size() >= 1 && data.taskTitle.size() <= 300 &&
+        data.directorInstruction is string && data.directorInstruction.size() >= 1 && data.directorInstruction.size() <= 1500 &&
+        isValidId(data.assignedByUid) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.primaryAssigneeUid) &&
+        isValidUidList(data.assignedToUids, 20) &&
+        data.assignedToUids.size() >= 1 &&
+        isValidId(data.departmentId) &&
+        data.priority in ['NORMAL', 'URGENT', 'VERY_URGENT', 'MOST_URGENT'] &&
+        data.assignedAt is timestamp &&
+        isValidDateStr(data.dueDate) &&
+        data.progressPercentage is int && data.progressPercentage >= 0 && data.progressPercentage <= 100 &&
+        data.taskStatus in ['ASSIGNED', 'ACKNOWLEDGED', 'IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUIRED', 'APPROVED', 'CANCELLED'] &&
+        data.attachmentIds is list && data.attachmentIds.size() <= 30 &&
+        (!('latestReport' in data) || (data.latestReport is string && data.latestReport.size() <= 2000)) &&
+        (!('revisionFeedback' in data) || (data.revisionFeedback is string && data.revisionFeedback.size() <= 1000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.version is int && data.version >= 1;
+    }
+
+    function isValidTaskUpdate(data) {
+      return data.keys().hasAll([
+          'id', 'taskId', 'actorUid', 'actorName', 'taskParticipantUids',
+          'action', 'toStatus', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'taskId', 'actorUid', 'actorName', 'taskParticipantUids',
+          'action', 'fromStatus', 'toStatus', 'progressPercentage',
+          'note', 'attachmentId', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.taskId) &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 200 &&
+        isValidUidList(data.taskParticipantUids, 25) &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
+        data.toStatus is string && data.toStatus.size() <= 40 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 1500)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAttachment(data) {
+      return data.keys().hasAll([
+          'attachmentId', 'parentDocumentId', 'parentDocumentType',
+          'originalFileName', 'storagePath', 'contentType', 'sizeBytes',
+          'version', 'fiscalYear', 'uploadedByUid', 'authorizedUids',
+          'uploadedAt', 'attachmentStatus'
+        ]) &&
+        data.keys().hasOnly([
+          'attachmentId', 'parentDocumentId', 'parentDocumentType',
+          'originalFileName', 'storagePath', 'storageProvider', 'driveFileId',
+          'driveFolderId', 'fileHash', 'contentType', 'sizeBytes',
+          'version', 'fiscalYear', 'uploadedByUid', 'authorizedUids',
+          'uploadedAt', 'checksum', 'validationStatus', 'attachmentStatus'
+        ]) &&
+        isValidId(data.attachmentId) &&
+        isValidId(data.parentDocumentId) &&
+        data.parentDocumentType in ['inbound', 'outbound', 'orders', 'certificates', 'diplomas', 'awards', 'task-evidence', 'endorsement-annotated', 'endorsement-drafts', 'miscellaneous'] &&
+        data.originalFileName is string && data.originalFileName.size() >= 1 && data.originalFileName.size() <= 260 &&
+        data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 500 &&
+        (!('storageProvider' in data) || data.storageProvider in ['GOOGLE_DRIVE']) &&
+        (!('driveFileId' in data) || (data.driveFileId is string && data.driveFileId.size() <= 200)) &&
+        (!('driveFolderId' in data) || (data.driveFolderId is string && data.driveFolderId.size() <= 200)) &&
+        (!('fileHash' in data) || (data.fileHash is string && data.fileHash.size() <= 128)) &&
+        data.contentType in ['application/pdf', 'image/jpeg', 'image/png'] &&
+        data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 20971520 &&
+        data.version is int && data.version >= 1 &&
+        isValidId(data.uploadedByUid) &&
+        isValidUidList(data.authorizedUids, 30) &&
+        data.uploadedAt is timestamp &&
+        data.attachmentStatus in ['PENDING_UPLOAD', 'UPLOADING', 'VALIDATING', 'READY', 'FAILED', 'QUARANTINED'];
+    }
+
+    function isValidNumberPolicy(data) {
+      return data.keys().hasAll([
+          'id', 'series', 'prefix', 'formatTemplate', 'resetCycle',
+          'startingNumber', 'padding', 'allowManual', 'isReadyForProduction', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'series', 'prefix', 'suffix', 'formatTemplate', 'resetCycle',
+          'startingNumber', 'padding', 'allowManual', 'isReadyForProduction', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.series in ['INBOUND', 'OUTBOUND', 'ORDER', 'CERTIFICATE', 'DIPLOMA', 'AWARD'] &&
+        data.prefix is string && data.prefix.size() <= 60 &&
+        (!('suffix' in data) || (data.suffix is string && data.suffix.size() <= 40)) &&
+        data.formatTemplate is string && data.formatTemplate.size() >= 1 && data.formatTemplate.size() <= 120 &&
+        data.resetCycle in ['CALENDAR_YEAR', 'FISCAL_YEAR', 'NEVER'] &&
+        data.startingNumber is int && data.startingNumber >= 1 &&
+        data.padding is int && data.padding >= 0 && data.padding <= 8 &&
+        data.allowManual is bool &&
+        data.isReadyForProduction is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNumberCounter(data) {
+      return data.keys().hasAll(['id', 'series', 'numberingPeriodId', 'numberingYear', 'currentValue', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'series', 'numberingPeriodId', 'numberingYear', 'currentValue', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.series in ['INBOUND', 'OUTBOUND', 'ORDER', 'CERTIFICATE', 'DIPLOMA', 'AWARD'] &&
+        data.numberingPeriodId is string && data.numberingPeriodId.size() <= 64 &&
+        data.numberingYear is int &&
+        data.currentValue is int && data.currentValue >= 0 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNumberRegistry(data) {
+      return data.keys().hasAll([
+          'id', 'series', 'numberingPeriodId', 'sequenceNumber',
+          'formattedNumber', 'documentId', 'ownerUid', 'allocationType',
+          'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'series', 'numberingPeriodId', 'sequenceNumber',
+          'formattedNumber', 'documentId', 'ownerUid', 'allocationType',
+          'status', 'cancelReason', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.series in ['INBOUND', 'OUTBOUND', 'ORDER', 'CERTIFICATE', 'DIPLOMA', 'AWARD'] &&
+        data.numberingPeriodId is string && data.numberingPeriodId.size() <= 64 &&
+        data.sequenceNumber is int && data.sequenceNumber >= 1 &&
+        data.formattedNumber is string && data.formattedNumber.size() >= 1 && data.formattedNumber.size() <= 100 &&
+        isValidId(data.documentId) &&
+        isValidId(data.ownerUid) &&
+        data.allocationType in ['AUTO', 'MANUAL', 'BATCH'] &&
+        data.status in ['ALLOCATED', 'CANCELLED'] &&
+        (!('cancelReason' in data) || (data.cancelReason is string && data.cancelReason.size() <= 500)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidIdempotencyKey(data) {
+      return data.keys().hasAll(['keyId', 'uid', 'operation', 'payloadHash', 'resultNumber', 'resultDocId', 'createdAt']) &&
+        data.keys().hasOnly(['keyId', 'uid', 'operation', 'payloadHash', 'resultNumber', 'resultDocId', 'createdAt']) &&
+        isValidId(data.keyId) &&
+        isValidId(data.uid) &&
+        data.operation is string && data.operation.size() >= 1 && data.operation.size() <= 80 &&
+        data.payloadHash is string && data.payloadHash.size() >= 1 && data.payloadHash.size() <= 128 &&
+        data.resultNumber is string && data.resultNumber.size() <= 100 &&
+        isValidId(data.resultDocId) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'recipientUid', 'eventType', 'title', 'message', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'recipientUid', 'eventType', 'title', 'message', 'targetRoute', 'isRead', 'readAt', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.recipientUid) &&
+        data.eventType is string && data.eventType.size() >= 1 && data.eventType.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        (!('targetRoute' in data) || (data.targetRoute is string && data.targetRoute.size() <= 200)) &&
+        data.isRead is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'eventId', 'actorUid', 'actorNameSnapshot', 'action',
+          'resourceType', 'resourceId', 'changeSummary', 'timestamp'
+        ]) &&
+        data.keys().hasOnly([
+          'eventId', 'actorUid', 'actorNameSnapshot', 'action',
+          'resourceType', 'resourceId', 'requestId', 'changeSummary',
+          'reason', 'timestamp'
+        ]) &&
+        isValidId(data.eventId) &&
+        isValidId(data.actorUid) &&
+        data.actorNameSnapshot is string && data.actorNameSnapshot.size() >= 1 && data.actorNameSnapshot.size() <= 200 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 100 &&
+        data.resourceType is string && data.resourceType.size() >= 1 && data.resourceType.size() <= 80 &&
+        isValidId(data.resourceId) &&
+        (!('requestId' in data) || (data.requestId is string && data.requestId.size() <= 128)) &&
+        data.changeSummary is string && data.changeSummary.size() >= 1 && data.changeSummary.size() <= 600 &&
+        (!('reason' in data) || (data.reason is string && data.reason.size() <= 500)) &&
+        data.timestamp is timestamp;
+    }
+
+    function isValidSystemSetting(data) {
+      return data.keys().hasAll(['id', 'organizationName', 'shortName', 'officialCode', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'organizationName', 'shortName', 'officialCode',
+          'address', 'contactInfo', 'certificateTypes', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.organizationName is string && data.organizationName.size() >= 1 && data.organizationName.size() <= 250 &&
+        data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 80 &&
+        data.officialCode is string && data.officialCode.size() >= 1 && data.officialCode.size() <= 80 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDeviceRegistration(data) {
+      return data.keys().hasAll(['id', 'uid', 'fcmToken', 'platform', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'fcmToken', 'platform', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) &&
+        data.fcmToken is string && data.fcmToken.size() >= 10 && data.fcmToken.size() <= 512 &&
+        data.platform is string && data.platform.size() >= 1 && data.platform.size() <= 64 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotificationOutbox(data) {
+      return data.keys().hasAll(['id', 'recipientUid', 'eventType', 'genericTitle', 'genericBody', 'status', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'recipientUid', 'eventType', 'genericTitle', 'genericBody', 'targetRoute', 'status', 'createdBy', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.recipientUid) &&
+        data.eventType is string && data.eventType.size() <= 80 &&
+        data.genericTitle is string && data.genericTitle.size() <= 150 &&
+        data.genericBody is string && data.genericBody.size() <= 250 &&
+        data.status in ['PENDING', 'SENT', 'FAILED'] &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidEndorsement(data) {
+      return data.keys().hasAll([
+          'id', 'documentId', 'documentType', 'originalAttachmentId',
+          'originalAttachmentPath', 'originalDocumentVersion', 'draftStoragePath',
+          'version', 'status', 'assignedUids', 'authorizedUids',
+          'annotationCount', 'pageCount', 'createdByUid', 'createdByName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'documentId', 'documentType', 'originalAttachmentId',
+          'originalAttachmentPath', 'originalDocumentVersion', 'draftStoragePath',
+          'annotatedAttachmentId', 'annotatedAttachmentPath', 'annotatedFileName',
+          'version', 'status', 'actionType', 'instructionText', 'assignedUids',
+          'authorizedUids', 'taskId', 'revisionReason', 'supersededByEndorsementId',
+          'annotationCount', 'pageCount', 'originalHasDigitalSignature',
+          'digitalSignatureAcknowledged', 'requestId', 'createdByUid',
+          'createdByName', 'createdAt', 'updatedAt', 'finalizedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.documentId) &&
+        data.documentType == 'inbound' &&
+        isValidId(data.originalAttachmentId) &&
+        data.originalAttachmentPath is string && data.originalAttachmentPath.size() >= 1 && data.originalAttachmentPath.size() <= 500 &&
+        data.originalDocumentVersion is int && data.originalDocumentVersion >= 1 &&
+        data.draftStoragePath is string && data.draftStoragePath.size() >= 1 && data.draftStoragePath.size() <= 500 &&
+        data.version is int && data.version >= 1 &&
+        data.status in ['DRAFT', 'FINALIZED', 'SUPERSEDED'] &&
+        (!('actionType' in data) || data.actionType in ['ACTION_REQUIRED', 'FOR_INFORMATION']) &&
+        (!('instructionText' in data) || (data.instructionText is string && data.instructionText.size() <= 1500)) &&
+        isValidUidList(data.assignedUids, 20) &&
+        isValidUidList(data.authorizedUids, 30) &&
+        (!('taskId' in data) || isValidId(data.taskId)) &&
+        (!('revisionReason' in data) || (data.revisionReason is string && data.revisionReason.size() <= 500)) &&
+        (!('supersededByEndorsementId' in data) || isValidId(data.supersededByEndorsementId)) &&
+        data.annotationCount is int && data.annotationCount >= 0 &&
+        data.pageCount is int && data.pageCount >= 1 &&
+        (!('originalHasDigitalSignature' in data) || data.originalHasDigitalSignature is bool) &&
+        (!('digitalSignatureAcknowledged' in data) || data.digitalSignatureAcknowledged is bool) &&
+        (!('requestId' in data) || isValidId(data.requestId)) &&
+        isValidId(data.createdByUid) &&
+        data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Rules
+    // =========================================================================
+
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin() || isDirector());
+      allow list: if isSignedIn() && (isAdmin() || isDirector() || existing().uid == request.auth.uid);
+
+      allow create: if isSignedIn() && isValidId(uid) && isValidUser(incoming()) &&
+        incoming().uid == uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          (isBootstrappedAdmin() && incoming().uid == request.auth.uid) ||
+          (
+            request.auth.uid == uid &&
+            incoming().accountStatus == 'PENDING_APPROVAL' &&
+            incoming().roles.size() == 1 &&
+            incoming().roles[0] == 'STAFF'
+          )
+        );
+
+      allow update: if isSignedIn() && isValidId(uid) && isValidUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'roles', 'accountStatus', 'departmentId', 'departmentName', 'position',
+            'displayName', 'firstName', 'lastName', 'prefix', 'phone', 'workStatus',
+            'approvedBy', 'approvedAt', 'rejectionReason', 'notificationPrefs', 'updatedAt'
+          ])) ||
+          (
+            request.auth.uid == uid &&
+            isActiveUser() &&
+            incoming().roles == existing().roles &&
+            incoming().accountStatus == existing().accountStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'prefix', 'firstName', 'lastName', 'displayName', 'phone',
+              'position', 'departmentId', 'departmentName', 'workStatus',
+              'notificationPrefs', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    match /staff_profiles/{staffId} {
+      allow get: if isSignedIn() && isValidId(staffId) && (isActiveUser() || existing().uid == request.auth.uid);
+      allow list: if isSignedIn() && (isActiveUser() || existing().uid == request.auth.uid);
+
+      allow create: if isSignedIn() && isValidId(staffId) && isValidStaffProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            request.auth.uid == staffId &&
+            incoming().uid == request.auth.uid &&
+            incoming().accountStatus == 'PENDING_APPROVAL' &&
+            incoming().roles.size() == 1 &&
+            incoming().roles[0] == 'STAFF'
+          )
+        );
+
+      allow update: if isSignedIn() && isValidId(staffId) && isValidStaffProfile(incoming()) &&
+        incoming().staffId == existing().staffId &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isActiveUser() &&
+            existing().uid == request.auth.uid &&
+            incoming().roles == existing().roles &&
+            incoming().accountStatus == existing().accountStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'prefix', 'firstName', 'lastName', 'displayName', 'position',
+              'departmentId', 'departmentName', 'phone', 'workStatus', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    match /departments/{departmentId} {
+      allow get: if isSignedIn() && isValidId(departmentId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(departmentId) && isValidDepartment(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(departmentId) && isValidDepartment(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'isActive', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /fiscal_years/{fiscalYearId} {
+      allow get: if isActiveUser() && isValidId(fiscalYearId);
+      allow list: if isActiveUser();
+      allow create: if isAdmin() && isValidId(fiscalYearId) && isValidFiscalYear(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(fiscalYearId) && isValidFiscalYear(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().yearBE == existing().yearBE &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'isDefault', 'allowBackdatedEdit', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /inbound_documents/{documentId} {
+      allow get: if isActiveUser() && isValidId(documentId) && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().assignedUids ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().assignedUids ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow create: if isActiveUser() && isSaraban() && isValidId(documentId) && isValidInboundDoc(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(documentId) && isValidInboundDoc(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
+        existing().status != 'CANCELLED' && (
+          (isSaraban() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'sourceDocNumber', 'documentDate', 'receivedDate', 'senderOrg',
+            'recipientName', 'subject', 'priority', 'channel', 'documentType',
+            'departmentId', 'departmentName', 'assignedUids', 'authorizedUids',
+            'status', 'actionType', 'dueDate', 'remarks', 'attachmentId',
+            'attachmentPath', 'attachmentName', 'fileVersion',
+            'supportingAttachmentIds', 'relatedOutboundId', 'cancelReason',
+            'cancelledAt', 'cancelledByUid', 'updatedAt', 'updatedBy', 'version'
+          ])) ||
+          (isDirector() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'actionType', 'directorInstruction', 'directedByUid',
+            'directedAt', 'assignedUids', 'authorizedUids', 'dueDate',
+            'latestEndorsementId', 'annotatedAttachmentId', 'annotatedAttachmentPath',
+            'annotatedAttachmentName', 'endorsementVersion',
+            'updatedAt', 'updatedBy', 'version'
+          ])) ||
+          (request.auth.uid in existing().assignedUids && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'updatedAt', 'updatedBy', 'version'
+          ]) && incoming().status in ['IN_PROGRESS', 'COMPLETED'])
+        );
+      allow delete: if false;
+    }
+
+    match /outbound_documents/{documentId} {
+      allow get: if isActiveUser() && isValidId(documentId) && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow create: if isActiveUser() && isValidId(documentId) && isValidOutboundDoc(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(documentId) && isValidOutboundDoc(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
+        existing().status != 'CANCELLED' && (
+          (isSaraban() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subject', 'from', 'to', 'documentDate', 'authorizedUids',
+            'attachmentId', 'attachmentPath', 'attachmentName', 'fileVersion',
+            'relatedInboundId', 'dispatchChannel', 'dispatchedDate',
+            'dispatchEvidence', 'remarks', 'status', 'cancelReason',
+            'cancelledAt', 'cancelledByUid', 'updatedAt', 'updatedBy', 'version'
+          ])) ||
+          (existing().ownerUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subject', 'from', 'to', 'remarks', 'attachmentId',
+            'attachmentPath', 'attachmentName', 'fileVersion', 'status',
+            'cancelReason', 'cancelledAt', 'cancelledByUid',
+            'updatedAt', 'updatedBy', 'version'
+          ]) && incoming().status in ['RESERVED', 'ATTACHED', 'CANCELLED'])
+        );
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isActiveUser() && isValidId(orderId) && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow create: if isActiveUser() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
+        existing().status != 'CANCELLED' && (
+          (isSaraban() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'orderDate', 'authorizedUids', 'attachmentId',
+            'attachmentPath', 'attachmentName', 'fileVersion', 'amendsOrderId',
+            'remarks', 'status', 'cancelReason', 'cancelledAt', 'cancelledByUid',
+            'updatedAt', 'updatedBy', 'version'
+          ])) ||
+          (existing().ownerUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'remarks', 'attachmentId', 'attachmentPath',
+            'attachmentName', 'fileVersion', 'status', 'cancelReason',
+            'cancelledAt', 'cancelledByUid', 'updatedAt', 'updatedBy', 'version'
+          ]) && incoming().status in ['RESERVED', 'ATTACHED', 'CANCELLED'])
+        );
+      allow delete: if false;
+    }
+
+    match /certificates/{certificateId} {
+      allow get: if isActiveUser() && isValidId(certificateId) && (
+        isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow create: if isActiveUser() && isValidId(certificateId) && isValidCertificate(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(certificateId) && isValidCertificate(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
+        existing().status != 'CANCELLED' && (
+          (isSaraban() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'certificateType', 'recipientName', 'purpose', 'operatorName',
+            'signerName', 'documentDate', 'attachmentId', 'attachmentPath',
+            'attachmentName', 'fileVersion', 'remarks', 'status',
+            'cancelReason', 'cancelledAt', 'cancelledByUid',
+            'updatedAt', 'updatedBy', 'version'
+          ])) ||
+          (existing().ownerUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'recipientName', 'purpose', 'signerName', 'remarks',
+            'attachmentId', 'attachmentPath', 'attachmentName', 'fileVersion',
+            'status', 'cancelReason', 'cancelledAt', 'cancelledByUid',
+            'updatedAt', 'updatedBy', 'version'
+          ]) && incoming().status in ['RESERVED', 'ATTACHED', 'CANCELLED'])
+        );
+      allow delete: if false;
+    }
+
+    match /certificate_batches/{batchId} {
+      allow get: if isActiveUser() && isValidId(batchId) && (
+        isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow create: if isActiveUser() && isValidId(batchId) && isValidCertBatch(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(batchId) && isValidCertBatch(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().startNumber == existing().startNumber &&
+        incoming().endNumber == existing().endNumber &&
+        incoming().quantity == existing().quantity &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid && (
+          isSaraban() || existing().ownerUid == request.auth.uid
+        ) && incoming().diff(existing()).affectedKeys().hasOnly([
+          'materializedCount', 'status', 'cancelReason', 'updatedAt', 'updatedBy'
+        ]);
+      allow delete: if false;
+    }
+
+    match /certificate_items/{itemId} {
+      allow get: if isActiveUser() && isValidId(itemId) && (
+        isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow create: if isActiveUser() && isValidId(itemId) && isValidCertItem(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/certificate_batches/$(incoming().batchId));
+      allow update: if isActiveUser() && isValidId(itemId) && isValidCertItem(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().batchId == existing().batchId &&
+        incoming().sequenceNumber == existing().sequenceNumber &&
+        incoming().formattedNumber == existing().formattedNumber &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isSaraban() || existing().ownerUid == request.auth.uid
+        ) && incoming().diff(existing()).affectedKeys().hasOnly([
+          'recipientName', 'status', 'cancelReason', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isActiveUser() && isValidId(taskId) && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        existing().primaryAssigneeUid == request.auth.uid ||
+        request.auth.uid in existing().assignedToUids
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() ||
+        existing().ownerUid == request.auth.uid ||
+        existing().primaryAssigneeUid == request.auth.uid ||
+        request.auth.uid in existing().assignedToUids
+      );
+      allow create: if isActiveUser() && (isDirector() || isSaraban()) && isValidId(taskId) && isValidTask(incoming()) &&
+        incoming().assignedByUid == request.auth.uid &&
+        incoming().assignedAt == request.time &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(taskId) && isValidTask(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().assignedByUid == existing().assignedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        existing().taskStatus != 'APPROVED' &&
+        existing().taskStatus != 'CANCELLED' && (
+          (isDirector() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'directorInstruction', 'primaryAssigneeUid', 'primaryAssigneeName',
+            'assignedToUids', 'dueDate', 'priority', 'taskStatus',
+            'approvedBy', 'approvedAt', 'revisionFeedback', 'cancelReason',
+            'updatedAt', 'version'
+          ])) ||
+          (
+            (existing().primaryAssigneeUid == request.auth.uid || request.auth.uid in existing().assignedToUids) &&
+            incoming().taskStatus in ['ACKNOWLEDGED', 'IN_PROGRESS', 'SUBMITTED'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'acknowledgedAt', 'progressPercentage', 'taskStatus',
+              'latestReport', 'attachmentIds', 'updatedAt', 'version'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /task_updates/{updateId} {
+      allow get: if isActiveUser() && isValidId(updateId) && (
+        isDirector() || isSaraban() ||
+        existing().actorUid == request.auth.uid ||
+        request.auth.uid in existing().taskParticipantUids
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() ||
+        existing().actorUid == request.auth.uid ||
+        request.auth.uid in existing().taskParticipantUids
+      );
+      allow create: if isActiveUser() && isValidId(updateId) && isValidTaskUpdate(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/tasks/$(incoming().taskId));
+      allow update, delete: if false;
+    }
+
+    match /attachments/{attachmentId} {
+      allow get: if isActiveUser() && isValidId(attachmentId) && (
+        isDirector() || isSaraban() ||
+        existing().uploadedByUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() ||
+        existing().uploadedByUid == request.auth.uid ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow create: if isActiveUser() && isValidId(attachmentId) && isValidAttachment(incoming()) &&
+        incoming().uploadedByUid == request.auth.uid &&
+        incoming().uploadedAt == request.time;
+      allow update: if isActiveUser() && isValidId(attachmentId) && isValidAttachment(incoming()) &&
+        incoming().attachmentId == existing().attachmentId &&
+        incoming().uploadedByUid == existing().uploadedByUid &&
+        incoming().uploadedAt == existing().uploadedAt && (
+          isDirector() || isSaraban() || existing().uploadedByUid == request.auth.uid
+        ) && incoming().diff(existing()).affectedKeys().hasOnly([
+          'storagePath', 'storageProvider', 'driveFileId', 'driveFolderId',
+          'fileHash', 'validationStatus', 'attachmentStatus', 'authorizedUids'
+        ]);
+      allow delete: if false;
+    }
+
+    match /numbering_policies/{policyId} {
+      allow get: if isActiveUser() && isValidId(policyId);
+      allow list: if isActiveUser();
+      allow create, update: if isAdmin() && isValidId(policyId) && isValidNumberPolicy(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /number_counters/{counterId} {
+      allow get: if isActiveUser() && isValidId(counterId);
+      allow list: if isActiveUser();
+      allow create: if isActiveUser() && isValidId(counterId) && isValidNumberCounter(incoming()) &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isSaraban() || (incoming().currentValue >= 1 && incoming().currentValue <= 500));
+      allow update: if isActiveUser() && isValidId(counterId) && isValidNumberCounter(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().series == existing().series &&
+        incoming().numberingPeriodId == existing().numberingPeriodId &&
+        incoming().updatedAt == request.time &&
+        incoming().currentValue > existing().currentValue &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['currentValue', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /number_registry/{registryId} {
+      allow get: if isActiveUser() && isValidId(registryId) && (
+        isAdmin() || isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow list: if isActiveUser() && (
+        isAdmin() || isDirector() || isSaraban() || existing().ownerUid == request.auth.uid
+      );
+      allow create: if isActiveUser() && isValidId(registryId) && isValidNumberRegistry(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isActiveUser() && isValidId(registryId) && isValidNumberRegistry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().series == existing().series &&
+        incoming().sequenceNumber == existing().sequenceNumber &&
+        incoming().formattedNumber == existing().formattedNumber &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        (isSaraban() || existing().ownerUid == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'cancelReason']);
+      allow delete: if false;
+    }
+
+    match /idempotency_keys/{keyId} {
+      allow get: if isActiveUser() && isValidId(keyId) && (resource == null || existing().uid == request.auth.uid);
+      allow list: if false;
+      allow create: if isActiveUser() && isValidId(keyId) && isValidIdempotencyKey(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isActiveUser() && isValidId(notificationId) && existing().recipientUid == request.auth.uid;
+      allow list: if isActiveUser() && existing().recipientUid == request.auth.uid;
+      allow create: if isActiveUser() && isValidId(notificationId) && isValidNotification(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isActiveUser() && isValidId(notificationId) && isValidNotification(incoming()) &&
+        existing().recipientUid == request.auth.uid &&
+        incoming().recipientUid == existing().recipientUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'readAt']);
+      allow delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if (isAdmin() || isDirector()) && isValidId(logId);
+      allow list: if isAdmin() || isDirector();
+      allow create: if isActiveUser() && isValidId(logId) && isValidAuditLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().timestamp == request.time;
+      allow update, delete: if false;
+    }
+
+    match /system_settings/{settingId} {
+      allow get: if isActiveUser() && isValidId(settingId);
+      allow list: if isActiveUser();
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSystemSetting(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /device_registrations/{registrationId} {
+      allow get: if isActiveUser() && isValidId(registrationId) && existing().uid == request.auth.uid;
+      allow list: if isActiveUser() && existing().uid == request.auth.uid;
+      allow create: if isActiveUser() && isValidId(registrationId) && isValidDeviceRegistration(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isActiveUser() && isValidId(registrationId) && isValidDeviceRegistration(incoming()) &&
+        existing().uid == request.auth.uid &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isActiveUser() && isValidId(registrationId) && existing().uid == request.auth.uid;
+    }
+
+    match /notification_outbox/{outboxId} {
+      allow get: if isAdmin() && isValidId(outboxId);
+      allow list: if isAdmin();
+      allow create: if isActiveUser() && isValidId(outboxId) && isValidNotificationOutbox(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /document_endorsements/{endorsementId} {
+      allow get: if isActiveUser() && isValidId(endorsementId) && (
+        isDirector() || isSaraban() ||
+        existing().createdByUid == request.auth.uid ||
+        request.auth.uid in existing().assignedUids ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow list: if isActiveUser() && (
+        isDirector() || isSaraban() ||
+        existing().createdByUid == request.auth.uid ||
+        request.auth.uid in existing().assignedUids ||
+        request.auth.uid in existing().authorizedUids
+      );
+      allow create: if isDirector() && isValidId(endorsementId) && isValidEndorsement(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isDirector() && isValidId(endorsementId) && isValidEndorsement(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().documentId == existing().documentId &&
+        incoming().version == existing().version &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (existing().status == 'DRAFT' && incoming().status in ['DRAFT', 'FINALIZED']) ||
+          (existing().status == 'FINALIZED' && incoming().status == 'SUPERSEDED' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'supersededByEndorsementId', 'updatedAt'
+            ]))
+        );
+      allow delete: if false;
+    }
+
+    match /system_usage_daily/{dateId} {
+      allow get: if (isAdmin() || isDirector()) && isValidId(dateId);
+      allow list: if isAdmin() || isDirector();
+      allow write: if false;
+    }
+
+    match /backup_records/{recordId} {
+      allow get: if (isAdmin() || isDirector()) && isValidId(recordId);
+      allow list: if isAdmin() || isDirector();
+      allow write: if false;
+    }
+
+    match /upload_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+  }
+}

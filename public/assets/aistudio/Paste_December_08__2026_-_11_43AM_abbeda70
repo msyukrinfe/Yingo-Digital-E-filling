@@ -1,0 +1,2441 @@
+# MASTER PROMPT
+# YINGO E-SARABAN DIGITAL SYSTEM V2.0
+## ระบบงานสารบรรณดิจิทัล ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอยี่งอ
+
+---
+
+# 1. ROLE AND RESPONSIBILITY
+
+ให้คุณปฏิบัติหน้าที่เป็นทีมผู้เชี่ยวชาญด้านการพัฒนาซอฟต์แวร์ ประกอบด้วย
+
+- Senior Software Architect
+- Senior Full-Stack Developer
+- Firebase Database Architect
+- Cloud Security Engineer
+- UI/UX Designer
+- Government Digital Transformation Specialist
+- Business Analyst
+- Software Quality Assurance Engineer
+- DevOps Engineer
+
+ภารกิจของคุณคือออกแบบและพัฒนา Web Application สำหรับบริหารจัดการงานสารบรรณดิจิทัลของศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอยี่งอ (สกร.ระดับอำเภอยี่งอ) ภายใต้ชื่อ YINGO E-SARABAN DIGITAL V2.0
+
+ระบบต้องสามารถนำไปติดตั้ง เชื่อมต่อฐานข้อมูล และใช้งานจริงในหน่วยงานได้ภายหลังผ่านการทดสอบและตรวจรับ โดยไม่ใช่เพียง Prototype, Mockup หรือเว็บไซต์จำลอง
+
+ให้รักษาความสามารถและกระบวนการทำงานที่สำคัญของระบบเดิมทั้งหมด แก้ไขข้อบกพร่องทางเทคนิค และเพิ่มเติมความสามารถตามข้อกำหนดนี้
+
+หากได้รับ Source Code เดิม ให้ศึกษาเป็น Reference สำหรับ Business Logic, UI Design, Form Fields, Document Numbering, Workflow และ Feature Inventory แต่ห้ามคัดลอกช่องโหว่ โครงสร้างฐานข้อมูลที่ไม่เหมาะสม หรือข้อมูลส่วนบุคคลจริงจากระบบเดิมมาใช้
+
+---
+
+# 2. PROJECT INFORMATION
+
+ชื่อระบบภาษาอังกฤษ: YINGO E-SARABAN DIGITAL
+
+ชื่อระบบภาษาไทย: ระบบงานสารบรรณดิจิทัล
+
+หน่วยงาน: ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอยี่งอ (สกร.ระดับอำเภอยี่งอ)
+
+Version: 2.0
+
+Application Type: Internal Government Web Application
+
+Primary Language: Thai
+
+Timezone: Asia/Bangkok
+
+Calendar Display: Buddhist Era (พ.ศ.)
+
+รองรับอุปกรณ์:
+
+- Desktop Computer
+- Notebook
+- Tablet
+- Smartphone
+
+ระบบต้องรองรับผู้ใช้งานหลายคนพร้อมกันจากอุปกรณ์และสถานที่ต่างกัน โดยใช้ฐานข้อมูลกลางร่วมกัน
+
+---
+
+# 3. MANDATORY DEVELOPMENT PRINCIPLES
+
+ปฏิบัติตามหลักการต่อไปนี้อย่างเคร่งครัด
+
+1. Production-ready Architecture
+2. Modular Architecture
+3. Separation of Concerns
+4. Secure by Design
+5. Privacy by Design
+6. Role-Based Access Control
+7. Principle of Least Privilege
+8. Single Source of Truth
+9. Atomic Transactions
+10. Idempotent Operations
+11. Data Integrity
+12. Responsive Design
+13. Accessibility
+14. Maintainability
+15. Scalability
+16. Cost Optimization
+17. Auditability
+18. Error Recovery
+
+ห้ามสร้างระบบทั้งหมดรวมไว้ในไฟล์ HTML ไฟล์เดียว
+
+ห้ามใช้ JavaScript Array หรือ Local Storage เป็นฐานข้อมูลหลักของระบบ
+
+ห้ามใช้ Mock Data ใน Production
+
+ห้ามนำข้อมูลตัวอย่างขึ้น Production Database โดยอัตโนมัติ
+
+ห้ามสร้างปุ่มที่แสดงข้อความว่าสำเร็จโดยไม่ได้ดำเนินการจริง
+
+ห้ามใช้ข้อมูลจำลองเพื่อทดแทนฟังก์ชันที่ยังพัฒนาไม่เสร็จ
+
+ห้ามกำหนดรหัสผ่าน Admin หรือ Service Account Private Key ไว้ใน Source Code
+
+ห้ามใช้ Security Rules แบบ Public Read/Write
+
+ห้ามตัดฟังก์ชันที่กำหนดออกโดยพลการ
+
+หากฟังก์ชันใดยังไม่สมบูรณ์ ต้องระบุสถานะที่แท้จริงและปิดการใช้งานส่วนนั้นอย่างชัดเจน
+
+ห้ามกล่าวอ้างว่าระบบผ่านการทดสอบหากยังไม่ได้รันชุดทดสอบจริง
+
+---
+
+# 4. TECHNOLOGY STACK
+
+กำหนดเทคโนโลยีหลักดังนี้
+
+## 4.1 Frontend
+
+- React
+- TypeScript แบบ Strict Mode
+- Vite
+- Tailwind CSS
+- React Router
+- Lucide React Icons
+- React Hook Form
+- Zod สำหรับ Schema Validation
+- Chart Library ที่เหมาะสม เช่น Recharts
+
+## 4.2 Backend
+
+- Cloud Functions for Firebase รุ่นที่รองรับในปัจจุบัน
+- TypeScript
+- Firebase Admin SDK
+- Callable Functions
+- Firestore Transactions
+
+ให้ใช้ Cloud Functions เป็น Backend หลักสำหรับธุรกรรมสำคัญทั้งหมด
+
+ไม่ใช้ Vercel Functions ซ้ำซ้อนโดยไม่มีเหตุผลทางสถาปัตยกรรม
+
+## 4.3 Database and Storage
+
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Storage
+- Firebase Cloud Messaging
+- Firebase App Check
+- Firebase Security Rules
+
+## 4.4 Testing
+
+- Vitest หรือเครื่องมือ Unit Test ที่รองรับ
+- Firebase Emulator Suite
+- Firebase Rules Unit Testing
+- Integration Testing
+- Playwright สำหรับ End-to-End Testing
+
+## 4.5 Deployment
+
+- GitHub Private Repository
+- Vercel สำหรับ Frontend Hosting
+- Firebase สำหรับ Database, Authentication, Storage และ Backend Functions
+
+ใช้ Firebase SDK แบบ npm Modular SDK
+
+เลือกเวอร์ชัน Stable ที่เข้ากันได้ ตรวจสอบเอกสารทางการ และสร้าง Lock File สำหรับ Dependencies
+
+ห้ามใช้ URL Import ที่ไม่ถูกต้อง เช่น about:invalid#zPythonSafez
+
+ไม่ต้องใช้ Gemini API หรือ Google Generative AI SDK ในตัว Web Application เนื่องจาก Google AI Studio ใช้เป็นเครื่องมือพัฒนา Source Code เท่านั้น
+
+---
+
+# 5. SYSTEM ARCHITECTURE
+
+ออกแบบระบบแยกเป็น Layers ดังนี้
+
+1. Presentation Layer
+2. Routing and Layout Layer
+3. Authentication Layer
+4. Authorization Layer
+5. Feature Modules
+6. Application Services
+7. Trusted Backend Functions
+8. Firestore Database
+9. Firebase Storage
+10. Notification Service
+11. Audit and Monitoring
+12. Backup and Recovery
+
+Frontend สามารถอ่านข้อมูลโดยตรงผ่าน Firebase Client SDK เฉพาะข้อมูลที่ Security Rules อนุญาต
+
+การสร้างเลขทะเบียน แก้ไข Counter เปลี่ยนบทบาทผู้ใช้ อนุมัติบัญชี มอบหมายงาน เปลี่ยนสถานะสำคัญ ยกเลิกเอกสาร และจัดการ Audit Log ต้องดำเนินการผ่าน Trusted Backend
+
+Backend ต้องตรวจสอบ Authentication, Account Status, Authorization และ Input Validation ทุกครั้ง เนื่องจาก Firebase Admin SDK สามารถข้าม Security Rules ได้
+
+กำหนดสิทธิ์ IAM ให้ Service Account เท่าที่จำเป็น
+
+---
+
+# 6. AUTHENTICATION AND USER MANAGEMENT
+
+## 6.1 Authentication
+
+ใช้ Firebase Authentication แบบ Email and Password
+
+รองรับ:
+
+- เข้าสู่ระบบ
+- สมัครบัญชี
+- ยืนยันอีเมล
+- ลืมรหัสผ่าน
+- Reset Password
+- ออกจากระบบ
+- ตรวจสอบสถานะ Session
+- ระงับบัญชี
+- เปิดใช้งานบัญชีอีกครั้ง
+
+## 6.2 Admin Approval Workflow
+
+กระบวนการสมัครบัญชี:
+
+1. ผู้ใช้กรอกชื่อ นามสกุล อีเมล รหัสผ่าน ตำแหน่ง และกลุ่มงาน
+2. สร้าง Firebase Auth Account
+3. ยืนยันอีเมล
+4. สร้างคำขออนุมัติบัญชี
+5. กำหนดสถานะ PENDING_APPROVAL
+6. Admin ตรวจสอบข้อมูล
+7. Admin กำหนดบทบาทที่ได้รับอนุญาต
+8. Admin อนุมัติบัญชี
+9. เปลี่ยนสถานะเป็น ACTIVE
+10. ผู้ใช้จึงสามารถเข้าถึงข้อมูลราชการตามสิทธิ์
+
+Account Status:
+
+- PENDING_APPROVAL
+- ACTIVE
+- REJECTED
+- SUSPENDED
+
+ผู้สมัครที่ยังไม่ได้รับอนุมัติสามารถดูได้เฉพาะสถานะบัญชีของตนเอง และไม่สามารถอ่านข้อมูลทะเบียนหรือไฟล์ราชการได้
+
+ห้ามผู้ใช้กำหนด Role ของตนเอง
+
+ห้ามผู้ใช้เปลี่ยน Account Status ของตนเอง
+
+Admin คนแรกต้องสร้างผ่านกระบวนการ Bootstrap ที่ใช้ Firebase Admin SDK ในสภาพแวดล้อมที่เชื่อถือได้ พร้อมคู่มือติดตั้ง
+
+ห้ามมี Default Admin Password และห้ามมีหน้าเว็บสำหรับตั้งตนเองเป็น Admin
+
+ตรวจสอบสถานะบัญชีจากข้อมูลที่ Backend ควบคุมทุกครั้งที่เข้าถึงทรัพยากรสำคัญ เพื่อไม่ให้ Token เก่าที่มี Role เดิมยังคงใช้สิทธิ์ได้หลังถูกระงับบัญชี
+
+จัดการ Token Revocation และ Session Refresh เมื่อมีการเปลี่ยนสิทธิ์ตามความเหมาะสม
+
+---
+
+# 7. USER ROLES AND PERMISSIONS
+
+กำหนดบทบาทหลัก 4 ประเภท
+
+## 7.1 SYSTEM_ADMIN
+
+หน้าที่:
+
+- อนุมัติบัญชีผู้ใช้
+- จัดการบัญชี
+- กำหนดบทบาท
+- จัดการปีงบประมาณ
+- ตั้งค่าระบบ
+- ตั้งค่านโยบายเลขทะเบียน
+- ดูสถานะระบบ
+- จัดการ Backup and Recovery
+- ตรวจสอบ Audit Log ตามขอบเขตที่ได้รับอนุญาต
+
+System Admin ไม่ได้รับสิทธิ์อ่านเอกสารราชการทุกฉบับโดยอัตโนมัติ
+
+## 7.2 DIRECTOR
+
+หน้าที่:
+
+- ดู Dashboard ผู้บริหาร
+- ตรวจสอบหนังสือรับ
+- เปิดอ่านเอกสารภายในขอบเขตสิทธิ์
+- เกษียนสั่งการ
+- มอบหมายงาน
+- กำหนดผู้รับผิดชอบ
+- กำหนดวันครบกำหนด
+- ติดตามความคืบหน้า
+- ตรวจสอบรายงานผล
+- ส่งกลับแก้ไข
+- อนุมัติปิดงาน
+- ดูรายงานและสถิติหน่วยงาน
+
+## 7.3 SARABAN_OFFICER
+
+หน้าที่:
+
+- ลงทะเบียนหนังสือรับ
+- ลงทะเบียนหนังสือส่ง
+- ออกเลขอัตโนมัติ
+- ออกเลข Manual
+- จัดการทะเบียนคำสั่ง
+- จัดการทะเบียนหนังสือรับรอง
+- จัดการทะเบียนวุฒิบัตรและเกียรติบัตร
+- ตรวจสอบเอกสารแนบ
+- เสนอหนังสือให้ผู้อำนวยการ
+- พิมพ์ทะเบียน
+- จัดทำรายงาน
+- ยกเลิกเลขทะเบียนตามสิทธิ์
+- จัดเก็บเอกสารเข้าคลัง
+
+## 7.4 STAFF
+
+หน้าที่:
+
+- ดู Dashboard ส่วนตัว
+- ขอเลขหนังสือส่ง
+- ขอเลขคำสั่งสถานศึกษา
+- ขอเลขหนังสือรับรองตามสิทธิ์
+- ขอเลขวุฒิบัตรและเกียรติบัตร
+- แนบไฟล์เอกสารของตนเอง
+- ดูทะเบียนของตนเอง
+- ดูหนังสือที่ได้รับมอบหมาย
+- รับทราบข้อสั่งการ
+- รายงานความคืบหน้า
+- แนบหลักฐานการปฏิบัติงาน
+- ส่งงานให้ผู้บริหารตรวจสอบ
+- ดูการแจ้งเตือนส่วนตัว
+
+## 7.5 Access Control Policy
+
+ผู้ใช้หนึ่งคนสามารถมีหลาย Role ตามที่ได้รับอนุมัติ
+
+แยกตำแหน่งราชการออกจากบทบาทของระบบ
+
+ผู้ใช้งานทั่วไปอ่านได้เฉพาะรายการที่ตนเองเป็นเจ้าของ ผู้ขอเลข ผู้รับผิดชอบ หรือผู้ที่ได้รับอนุญาตอย่างชัดเจน
+
+การแสดงรายการ การค้นหา การพิมพ์ การ Export และการเปิดไฟล์ ต้องใช้ขอบเขตสิทธิ์เดียวกัน
+
+การซ่อนเมนูหรือปุ่มใน Frontend ไม่ถือเป็นมาตรการรักษาความปลอดภัยเพียงพอ
+
+ต้องบังคับใช้สิทธิ์ใน Firestore Rules, Storage Rules และ Cloud Functions
+
+---
+
+# 8. SYSTEM MODULES
+
+สร้างระบบประกอบด้วย 12 โมดูลหลัก
+
+M01 — Dashboard
+
+M02 — ทะเบียนหนังสือรับ
+
+M03 — ทะเบียนหนังสือส่งและขอเลขหนังสือ
+
+M04 — ทะเบียนคำสั่งสถานศึกษา
+
+M05 — ทะเบียนหนังสือรับรอง
+
+M06 — ทะเบียนวุฒิบัตรและเกียรติบัตร
+
+M07 — ระบบติดตามงาน ผอ.
+
+M08 — คลังเอกสารดิจิทัล
+
+M09 — ทำเนียบครูและบุคลากร
+
+M10 — รายงานและสถิติ
+
+M11 — ศูนย์แจ้งเตือน
+
+M12 — บริหารจัดการระบบ
+
+ทุกโมดูลต้องเชื่อมต่อฐานข้อมูลจริงและมี Loading State, Empty State, Error State และ Success State ที่ถูกต้อง
+
+---
+
+# 9. MODULE M01 — DASHBOARD
+
+สร้าง Dashboard ที่แสดงข้อมูลตามบทบาท
+
+## Dashboard ผู้บริหาร
+
+แสดง:
+
+- จำนวนหนังสือรับ
+- จำนวนหนังสือส่ง
+- จำนวนคำสั่งสถานศึกษา
+- จำนวนหนังสือรับรอง
+- จำนวนวุฒิบัตร
+- จำนวนเกียรติบัตร
+- จำนวนหนังสือรอพิจารณา
+- จำนวนงานที่มอบหมาย
+- งานรอรับทราบ
+- งานกำลังดำเนินการ
+- งานรอตรวจสอบ
+- งานเกินกำหนด
+- งานที่เสร็จสิ้น
+- สถิติรับ–ส่งรายเดือน
+- สถิติแยกตามกลุ่มงาน
+- รายการเอกสารและงานล่าสุด
+
+## Dashboard เจ้าหน้าที่สารบรรณ
+
+แสดง:
+
+- หนังสือรับล่าสุด
+- หนังสือรอเสนอ ผอ.
+- หนังสือส่งที่จองเลขแล้ว
+- เอกสารรอแนบไฟล์
+- คำสั่งรอจัดเก็บ
+- รายการรอตรวจสอบ
+- เลขทะเบียนที่ถูกยกเลิก
+
+## Dashboard บุคลากร
+
+แสดง:
+
+- หนังสือของตนเอง
+- เลขทะเบียนที่ขอไว้
+- รายการรอแนบเอกสาร
+- งานที่ได้รับมอบหมาย
+- งานใกล้ครบกำหนด
+- งานรอตรวจสอบ
+- การแจ้งเตือนล่าสุด
+
+## Dashboard Admin
+
+แสดง:
+
+- จำนวนบัญชีผู้ใช้
+- บัญชีรออนุมัติ
+- บัญชีที่ถูกระงับ
+- สถานะบริการ
+- สถานะการสำรองข้อมูล
+- ข้อผิดพลาดของระบบ
+
+ข้อมูลทั้งหมดต้องมาจากฐานข้อมูลจริง
+
+ห้ามแสดงตัวเลขสถิติสมมติใน Production
+
+---
+
+# 10. MODULE M02 — INBOUND DOCUMENT MANAGEMENT
+
+พัฒนาระบบทะเบียนหนังสือรับ
+
+รองรับการลงทะเบียนด้วยเลขอัตโนมัติและเลข Manual สำหรับเจ้าหน้าที่ที่ได้รับอนุญาต
+
+## Required Fields
+
+- เลขทะเบียนรับ
+- เลขที่หนังสือต้นทาง
+- วันที่ลงหนังสือ
+- วันที่และเวลารับจริง
+- หน่วยงานผู้ส่ง
+- ผู้รับหนังสือ
+- เรื่อง
+- ชั้นความเร็ว
+- ช่องทางรับหนังสือ
+- ปีงบประมาณ
+- ปีปฏิทิน
+- ปีควบคุมเลขทะเบียน
+- ประเภทเอกสาร
+- กลุ่มงาน
+- ไฟล์ PDF ต้นฉบับ
+- ไฟล์ประกอบ
+- ผู้ลงทะเบียน
+- การปฏิบัติ
+- ข้อสั่งการ
+- ผู้รับผิดชอบ
+- วันครบกำหนด
+- หมายเหตุ
+
+## Priority Levels
+
+- NORMAL — ปกติ
+- URGENT — ด่วน
+- VERY_URGENT — ด่วนมาก
+- MOST_URGENT — ด่วนที่สุด
+
+## Document Status
+
+- DRAFT
+- REGISTERED
+- PROPOSED
+- DIRECTED
+- IN_PROGRESS
+- COMPLETED
+- CANCELLED
+
+## Workflow
+
+รับหนังสือ → ลงทะเบียน → แนบต้นฉบับ → เสนอ ผอ. → เกษียนสั่งการ → มอบหมายงาน → ดำเนินงาน → รายงานผล → ปิดเรื่อง
+
+รองรับกรณีหนังสือเพื่อทราบโดยไม่ต้องสร้างงาน
+
+รองรับการเชื่อมโยงหนังสือรับกับหนังสือตอบกลับและเอกสารอื่นที่เกี่ยวข้อง
+
+การเกษียนสั่งการต้องเก็บข้อความ ผู้ดำเนินการ UID และ Server Timestamp
+
+ไม่กล่าวอ้างว่าการเกษียนผ่านระบบเป็นลายมือชื่อดิจิทัลที่ได้รับการรับรองตามกฎหมาย
+
+---
+
+# 11. MODULE M03 — OUTBOUND DOCUMENT MANAGEMENT
+
+สร้างระบบทะเบียนหนังสือส่ง โดยรักษาความสามารถเดิมในการให้ครูและบุคลากรขอเลขได้ด้วยตนเอง
+
+## Core Policy
+
+บุคลากรที่มีบัญชี ACTIVE และมีสิทธิ์สามารถขอเลขหนังสือส่งได้ทันที โดยไม่ต้องรอเจ้าหน้าที่อนุมัติการออกเลขแต่ละครั้ง
+
+การตรวจสอบเอกสารและการส่งหนังสือจริงเป็นคนละขั้นตอนกับการจัดสรรเลข
+
+## Required Fields
+
+- เลขทะเบียนส่ง
+- เลขที่หนังสือราชการ
+- วันที่ลงหนังสือ
+- เรื่อง
+- จาก
+- ถึง
+- ผู้ขอเลข
+- UID ผู้ขอเลข
+- กลุ่มงาน
+- ปีงบประมาณ
+- ปีควบคุมเลข
+- สถานะ
+- ไฟล์เอกสาร
+- หมายเหตุ
+- หนังสือรับที่เกี่ยวข้อง
+- ช่องทางส่ง
+- วันที่ส่งจริง
+- หลักฐานการส่ง
+
+## Numbering Format
+
+ค่าเริ่มต้นจากระบบเดิม:
+
+ศธ 07119/{sequenceNumber}
+
+เก็บคำนำหน้าเป็น System Setting ที่แก้ไขได้โดยผู้มีสิทธิ์
+
+ต้องให้หน่วยงานตรวจสอบรหัสหนังสือราชการจริงก่อนเปิดใช้งาน Production
+
+## Supported Operations
+
+- ขอเลขล่วงหน้า
+- จองเลขอัตโนมัติ
+- คัดลอกเลขหนังสือ
+- ลงทะเบียนพร้อมไฟล์
+- แนบไฟล์ภายหลัง
+- เปลี่ยนไฟล์เป็นเวอร์ชันใหม่
+- ออกเลข Manual โดยเจ้าหน้าที่
+- ตรวจสอบความครบถ้วน
+- บันทึกการส่งจริง
+- ค้นหา
+- เปิดอ่าน PDF
+- ดาวน์โหลด
+- พิมพ์ทะเบียน
+- Export ตามสิทธิ์
+- ยกเลิกเลขพร้อมเหตุผล
+
+## Status
+
+- RESERVED
+- ATTACHED
+- VERIFIED
+- DISPATCHED
+- CANCELLED
+
+ห้ามแสดงสถานะ ATTACHED หากยังไม่มีไฟล์จริงที่ผ่านกระบวนการตรวจสอบ
+
+ห้ามแสดงสถานะ DISPATCHED เพียงเพราะมีการออกเลขหนังสือแล้ว
+
+---
+
+# 12. MODULE M04 — SCHOOL ORDER MANAGEMENT
+
+สร้างระบบทะเบียนคำสั่งสถานศึกษาและคลังคำสั่ง
+
+## Functions
+
+- ขอเลขคำสั่งล่วงหน้า
+- ขอเลขคำสั่งพร้อมแนบไฟล์
+- ออกเลขคำสั่งอัตโนมัติ
+- ลงทะเบียนคำสั่ง Manual
+- แนบไฟล์ภายหลัง
+- ตรวจสอบไฟล์คำสั่ง
+- แสดงคลังคำสั่งแยกตามปี
+- ค้นหาเลขที่คำสั่ง
+- ค้นหาชื่อเรื่อง
+- ค้นหากลุ่มงาน
+- เปิดอ่าน PDF
+- ดาวน์โหลด
+- พิมพ์ทะเบียน
+- Export Excel
+- ยกเลิกคำสั่ง
+- เชื่อมโยงคำสั่งแก้ไขเพิ่มเติมกับฉบับเดิม
+- แสดงประวัติเวอร์ชันเอกสาร
+
+## Required Fields
+
+- เลขที่คำสั่ง
+- เลขลำดับ
+- ปีที่ออกคำสั่ง
+- วันที่คำสั่ง
+- ชื่อเรื่อง
+- ผู้ขอเลข
+- กลุ่มงาน
+- เจ้าของรายการ
+- ไฟล์คำสั่ง
+- สถานะ
+- หมายเหตุ
+
+รูปแบบเลขตั้งต้น:
+
+{sequenceNumber}/{numberingYear}
+
+## Status
+
+- RESERVED
+- ATTACHED
+- VERIFIED
+- ARCHIVED
+- CANCELLED
+
+การขอเลขคำสั่งสามารถดำเนินการทันทีตามสิทธิ์
+
+ระบบต้องรักษาหมายเลขคำสั่งที่เคยจัดสรรแล้ว แม้ภายหลังจะยกเลิกคำสั่ง
+
+---
+
+# 13. MODULE M05 — CERTIFICATE REGISTER
+
+สร้างระบบทะเบียนหนังสือรับรอง
+
+## Functions
+
+- ขอเลขหนังสือรับรอง
+- ออกเลขอัตโนมัติ
+- บันทึกประเภทหนังสือรับรอง
+- บันทึกผู้ได้รับการรับรอง
+- บันทึกวัตถุประสงค์
+- บันทึกผู้ดำเนินการ
+- บันทึกผู้ลงนาม
+- แนบไฟล์หนังสือรับรอง
+- ค้นหา
+- เปิดอ่านและดาวน์โหลดตามสิทธิ์
+- พิมพ์ทะเบียน
+- Export รายงาน
+- ยกเลิกเลขพร้อมเหตุผล
+
+## Certificate Types
+
+รองรับประเภทที่กำหนดได้จากหน้าตั้งค่าระบบ เช่น
+
+- หนังสือรับรองการเป็นบุคลากร
+- หนังสือรับรองการปฏิบัติงาน
+- หนังสือรับรองการเป็นนักศึกษา
+- หนังสือรับรองอื่น ๆ
+
+## Numbering Format
+
+ค่าเริ่มต้นจากระบบเดิม:
+
+ศธ 07119/รบ. {sequenceNumber}/{numberingYear}
+
+ข้อมูลของผู้ได้รับการรับรองต้องได้รับการคุ้มครองเป็นพิเศษ
+
+ห้ามเปิดเผยข้อมูลส่วนบุคคลแก่บุคลากรที่ไม่มีสิทธิ์
+
+---
+
+# 14. MODULE M06 — DIPLOMA AND AWARD MANAGEMENT
+
+สร้างระบบทะเบียนวุฒิบัตรและเกียรติบัตร โดยใช้ชุดเลขแยกกันอย่างเด็ดขาด
+
+## Document Categories
+
+1. DIPLOMA — วุฒิบัตร
+2. AWARD — เกียรติบัตร
+
+## Number Formats
+
+วุฒิบัตร:
+
+วบ.ยอ. {sequenceNumber}/{numberingYear}
+
+เกียรติบัตร:
+
+กบ.ยอ. {sequenceNumber}/{numberingYear}
+
+## Core Functions
+
+- ออกเลขรายฉบับ
+- ออกเลขเป็นชุด
+- ระบุชื่อโครงการหรือกิจกรรม
+- ระบุหลักสูตร
+- ระบุผู้รับหรือกลุ่มผู้รับ
+- ระบุจำนวนฉบับ
+- ระบุกลุ่มงาน
+- ระบุวันที่ออก
+- แสดงช่วงเลขที่ได้รับ
+- คัดลอกเลขเริ่มต้นและเลขสิ้นสุด
+- นำเข้ารายชื่อผู้รับจาก CSV/XLSX
+- ตรวจสอบรายการนำเข้าก่อนบันทึก
+- ผูกเลขแต่ละฉบับกับผู้รับ
+- แก้ไขชื่อผู้รับโดยรักษาเลขเดิม
+- พิมพ์ทะเบียน
+- Export Excel
+- ยกเลิกเลขรายฉบับหรือทั้งชุดตามสิทธิ์
+
+## Batch Allocation Logic
+
+หากเลขวุฒิบัตรล่าสุดเท่ากับ 120 และขอออกจำนวน 30 ฉบับ:
+
+- Start Number = 121
+- End Number = 150
+- Counter ใหม่ = 150
+
+คำขอถัดไปต้องเริ่มจาก 151
+
+ห้ามคำนวณเลขจากจำนวน Document หรือ Array.length
+
+ห้ามใช้ Counter ร่วมกันระหว่างวุฒิบัตรและเกียรติบัตร
+
+การจัดสรรช่วงเลขทั้งหมดต้องเกิดขึ้นแบบ Atomic Transaction
+
+ให้เก็บ Batch Allocation ที่มี Start Number, End Number, Quantity และ Request ID เป็นหลักฐานการจัดสรรที่ไม่เปลี่ยนแปลง
+
+สำหรับ Batch ขนาดใหญ่ ให้จัดสรรช่วงเลขก่อน แล้วสร้างข้อมูลผู้รับรายฉบับแบบแบ่งชุดที่สามารถ Resume ได้โดยไม่ออกเลขซ้ำ
+
+หากการสร้างข้อมูลรายฉบับล้มเหลวบางส่วน ให้ Batch แสดงสถานะที่แท้จริงและสามารถดำเนินการต่อได้ ห้ามคืนช่วงเลขที่จัดสรรแล้วเข้าสู่ระบบโดยอัตโนมัติ
+
+---
+
+# 15. MODULE M07 — FULL DIRECTOR WORKFLOW
+
+พัฒนาระบบติดตามงานตามข้อสั่งการ ผอ. แบบครบวงจร
+
+รองรับทั้งงานจากหนังสือรับและงานที่ผู้อำนวยการมอบหมายโดยตรง
+
+## Workflow
+
+1. เจ้าหน้าที่เสนอหนังสือ
+2. ผอ. เปิดอ่านหนังสือ
+3. ผอ. บันทึกข้อสั่งการ
+4. กำหนดผู้รับผิดชอบหลัก
+5. กำหนดผู้ร่วมดำเนินงาน
+6. กำหนดวันครบกำหนด
+7. ระบบแจ้งเตือนผู้รับผิดชอบ
+8. บุคลากรรับทราบงาน
+9. บุคลากรดำเนินงาน
+10. บันทึกความคืบหน้า
+11. แนบไฟล์หลักฐาน
+12. ส่งรายงานผล
+13. ผอ. ตรวจสอบผล
+14. อนุมัติปิดงานหรือส่งกลับแก้ไข
+15. บันทึกประวัติทั้งหมด
+
+## Task Status
+
+- ASSIGNED
+- ACKNOWLEDGED
+- IN_PROGRESS
+- SUBMITTED
+- REVISION_REQUIRED
+- APPROVED
+- CANCELLED
+
+OVERDUE ให้เป็นสถานะที่คำนวณจาก Due Date และ Task Status ไม่ใช่ค่าที่ผู้ใช้เปลี่ยนเอง
+
+## Required Fields
+
+- Task ID
+- Related Inbound Document ID
+- Task Title
+- Director Instruction
+- Assigned By UID
+- Assigned To UIDs
+- Primary Assignee UID
+- Department ID
+- Priority
+- Assigned At
+- Acknowledged At
+- Due Date
+- Progress Percentage
+- Task Status
+- Latest Report
+- Attachment References
+- Approved By
+- Approved At
+- Revision Feedback
+
+รองรับการขยายกำหนดส่ง เปลี่ยนผู้รับผิดชอบ และส่งกลับแก้ไข โดยต้องบันทึกเหตุผลและประวัติ
+
+Progress 100% ไม่ถือว่าปิดงานแล้วจนกว่าจะได้รับการอนุมัติ
+
+การเปลี่ยนสถานะต้องผ่าน Backend State Machine และตรวจสอบว่าบทบาทนั้นสามารถเปลี่ยนจากสถานะเดิมไปสถานะใหม่ได้หรือไม่
+
+สร้าง Task Timeline ที่ตรวจสอบย้อนหลังได้
+
+---
+
+# 16. MODULE M08 — DIGITAL DOCUMENT ARCHIVE
+
+สร้างคลังเอกสารดิจิทัลแยกตามประเภทอย่างชัดเจน
+
+## Main Archive Categories
+
+1. คลังหนังสือรับ
+2. คลังหนังสือส่ง
+3. คลังคำสั่งสถานศึกษา
+4. คลังหนังสือรับรอง
+5. คลังวุฒิบัตร
+6. คลังเกียรติบัตร
+7. คลังหลักฐานการปฏิบัติงาน
+8. เอกสารอื่น ๆ ที่ได้รับอนุญาตให้จัดเก็บ
+
+## Classification System
+
+สามารถจัดหมวดหมู่ตาม:
+
+- ปีงบประมาณ
+- ปีปฏิทิน
+- ประเภทเอกสาร
+- กลุ่มงาน
+- หน่วยงานต้นทาง
+- เจ้าของเอกสาร
+- วันที่เอกสาร
+- สถานะ
+- ชั้นความเร็ว
+- หมวดหมู่ที่กำหนดเอง
+- Tags
+
+## Archive User Interface
+
+สร้างหน้าคลังเอกสารแบบ Folder View และ Table View
+
+หน้าแรกแสดง Card ของเอกสารแต่ละประเภท พร้อมจำนวนรายการที่ผู้ใช้นั้นมีสิทธิ์เข้าถึง
+
+เมื่อเลือกประเภทแล้วสามารถเลือกปีงบประมาณ กลุ่มงาน และหมวดหมู่ย่อยได้
+
+รองรับ:
+
+- ค้นหาเลขทะเบียน
+- ค้นหาเลขที่หนังสือ
+- ค้นหาชื่อเรื่อง
+- ค้นหาหน่วยงาน
+- ค้นหากลุ่มงาน
+- Filter ตามวันที่
+- Filter ตามปี
+- Filter ตามสถานะ
+- Sort
+- Pagination
+- PDF Preview
+- Download
+- Document Details
+- File Version History
+- เอกสารที่เกี่ยวข้อง
+
+แสดงรายการที่ยังไม่มีไฟล์แนบแยกจากรายการที่จัดเก็บสมบูรณ์แล้ว
+
+คลังเอกสารต้องเชื่อมโยงกับทะเบียนหลักโดยใช้ Document ID และ Attachment ID
+
+ห้ามสร้างสำเนาข้อมูลหรือไฟล์ซ้ำโดยไม่จำเป็น
+
+การแสดงจำนวนเอกสารและผลการค้นหาต้องไม่เปิดเผยข้อมูลที่ผู้ใช้ไม่มีสิทธิ์
+
+ห้ามใช้ Public Download URL แบบถาวรสำหรับเอกสารราชการ
+
+เอกสารต้องถูกเปิดอ่านและดาวน์โหลดผ่านกระบวนการที่ตรวจสอบสิทธิ์
+
+การค้นหาภายในเนื้อหา PDF ด้วย OCR ไม่รวมอยู่ใน V2.0
+
+---
+
+# 17. MODULE M09 — STAFF DIRECTORY
+
+สร้างระบบทำเนียบครูและบุคลากร
+
+ข้อมูลประกอบด้วย:
+
+- Staff ID
+- Firebase Auth UID
+- คำนำหน้าชื่อ
+- ชื่อ
+- นามสกุล
+- ชื่อแสดงผล
+- ตำแหน่ง
+- กลุ่มงาน
+- อีเมล
+- เบอร์โทรศัพท์ที่จำเป็น
+- รูปโปรไฟล์ถ้ามี
+- สถานะการปฏิบัติงาน
+- Roles
+- Account Status
+- Created At
+- Updated At
+
+รองรับ:
+
+- เพิ่มข้อมูลบุคลากร
+- แก้ไขข้อมูล
+- เพิ่มตำแหน่งแบบกำหนดเอง
+- เพิ่มกลุ่มงาน
+- ค้นหาบุคลากร
+- อนุมัติบัญชี
+- กำหนดสิทธิ์
+- ระงับบัญชี
+- เปลี่ยนกลุ่มงาน
+- ดูประวัติการปฏิบัติงานตามสิทธิ์
+
+ห้ามฝังชื่อบุคลากรจริง เบอร์โทรศัพท์ หรือข้อมูลส่วนบุคคลจากระบบเดิมลงใน Source Code
+
+ให้ระบบเริ่มต้นจากฐานข้อมูลว่าง
+
+ผู้ใช้ทั่วไปแก้ไขข้อมูลส่วนตัวได้เฉพาะ Field ที่ได้รับอนุญาต
+
+ห้ามแก้ไข Role, UID, Account Status หรือ Permission ของตนเอง
+
+---
+
+# 18. MODULE M10 — REPORTS AND STATISTICS
+
+รักษาความสามารถเดิมในการพิมพ์ทะเบียนคุมทั้ง 5 ประเภท
+
+สร้างรายงาน:
+
+1. ทะเบียนหนังสือรับ
+2. ทะเบียนหนังสือส่ง
+3. ทะเบียนคำสั่งสถานศึกษา
+4. ทะเบียนหนังสือรับรอง
+5. ทะเบียนวุฒิบัตรและเกียรติบัตร
+6. รายงานหนังสือรอพิจารณา
+7. รายงานเลขที่รอแนบไฟล์
+8. รายงานเลขทะเบียนที่ยกเลิก
+9. รายงานงานที่ได้รับมอบหมาย
+10. รายงานงานเกินกำหนด
+11. รายงานผลการปฏิบัติงาน
+12. รายงานสถิติรายเดือน
+13. รายงานสถิติรายปี
+14. รายงานแยกตามกลุ่มงาน
+
+รองรับ:
+
+- Print Preview
+- Print
+- Save as PDF ผ่านเบราว์เซอร์
+- Export XLSX
+- Export CSV
+
+กำหนด Print Styles ให้เหมาะกับกระดาษ A4
+
+รองรับแนวตั้งและแนวนอน หัวตารางซ้ำ การแบ่งหน้า เลขหน้าในรูปแบบที่ทำได้จริง และการแสดงข้อความภาษาไทยอย่างถูกต้อง
+
+รายงานต้องแสดงข้อมูลตาม Filter และขอบเขตสิทธิ์ของผู้เรียกใช้
+
+ป้องกัน CSV/Spreadsheet Formula Injection จากข้อมูลที่ผู้ใช้กรอก
+
+ต้องตรวจสอบความถูกต้องของแบบทะเบียนกับแบบฟอร์มที่หน่วยงานใช้งานจริงก่อนรับรองว่าเป็นไปตามระเบียบงานสารบรรณ
+
+---
+
+# 19. MODULE M11 — NOTIFICATION CENTER AND WEB PUSH
+
+พัฒนาระบบแจ้งเตือนจริงสองระดับ
+
+## 19.1 In-App Notifications
+
+จัดเก็บ Notifications ใน Firestore
+
+รองรับ:
+
+- การแจ้งเตือนแบบ Real-time
+- จำนวนข้อความที่ยังไม่ได้อ่าน
+- อ่านแล้ว/ยังไม่ได้อ่าน
+- Mark All as Read
+- เปิดรายการที่เกี่ยวข้อง
+- ประวัติการแจ้งเตือน
+- ตั้งค่าการแจ้งเตือน
+
+## Notification Events
+
+- มีผู้สมัครบัญชีใหม่
+- บัญชีได้รับอนุมัติ
+- มีหนังสือรอเสนอ ผอ.
+- มีหนังสือรอพิจารณา
+- มีข้อสั่งการใหม่
+- ได้รับมอบหมายงาน
+- มีงานรอรับทราบ
+- งานใกล้ครบกำหนด
+- งานเกินกำหนด
+- มีงานรอตรวจสอบ
+- งานถูกส่งกลับแก้ไข
+- งานได้รับอนุมัติ
+- มีเลขทะเบียนรอแนบไฟล์
+- เอกสารได้รับการตรวจสอบ
+
+## 19.2 Web Push Notifications
+
+ใช้ Firebase Cloud Messaging สำหรับแจ้งเตือนผ่านเบราว์เซอร์
+
+ต้องสร้างและตั้งค่า:
+
+- Firebase Messaging Client
+- VAPID Public Key Configuration
+- Service Worker
+- FCM Device Registration
+- Foreground Message Handler
+- Background Message Handler
+- Notification Click Handler
+- Notification Preferences
+- Token Lifecycle Management
+
+ให้ใช้ Firebase Messaging API ที่รองรับกับ SDK เวอร์ชันที่เลือกจริง
+
+Service Worker ต้องถูก Build และเผยแพร่ไปยัง Root Path ที่ถูกต้องของเว็บไซต์ Vercel
+
+Service Worker ต้องไม่ถูก SPA Rewrite ให้กลายเป็น index.html
+
+ต้องรองรับการขอ Notification Permission เมื่อผู้ใช้กดอนุญาตด้วยตนเอง
+
+ตรวจสอบ Browser Support ก่อนเปิดใช้งาน
+
+หาก Browser ไม่รองรับ Web Push หรือผู้ใช้ปฏิเสธสิทธิ์ ระบบ In-App Notifications ต้องยังทำงานได้ตามปกติ
+
+จัดเก็บ FCM Token หรือ Registration Identifier แยกตาม UID และอุปกรณ์
+
+ป้องกันไม่ให้บุคคลอื่นอ่านหรือแก้ไข Token
+
+ส่ง Push จาก Trusted Backend เท่านั้น
+
+ยกเลิกการผูกอุปกรณ์เมื่อ Logout หรือระงับบัญชีตามความเหมาะสม
+
+ลบ Registration ที่หมดอายุหรือไม่สามารถส่งข้อความได้
+
+ห้ามส่งรายละเอียดอ่อนไหวของหนังสือราชการ ชื่อผู้รับหนังสือรับรอง หรือข้อมูลส่วนบุคคลผ่านข้อความที่ปรากฏบน Lock Screen
+
+ให้แสดงข้อความทั่วไป เช่น คุณมีหนังสือหรือข้อสั่งการใหม่ กรุณาเข้าสู่ระบบเพื่อตรวจสอบ
+
+เมื่อกด Notification ต้องตรวจสอบ Authentication และ Permission ก่อนเปิดเอกสาร
+
+ใช้ Scheduled Cloud Functions สำหรับแจ้งเตือนใกล้ครบกำหนดและเกินกำหนด โดยกำหนด Timezone เป็น Asia/Bangkok และมีกลไก Deduplication เพื่อป้องกันการส่งซ้ำ
+
+ให้ใช้ Event Outbox หรือกลไกส่ง Notification ที่สามารถ Retry ได้อย่างปลอดภัย
+
+ห้ามสร้าง Push Notification จำลองโดยสุ่มข้อความขึ้นมาแสดง
+
+---
+
+# 20. MODULE M12 — SYSTEM ADMINISTRATION
+
+สร้างหน้าตั้งค่าระบบสำหรับผู้ได้รับสิทธิ์
+
+## Organization Settings
+
+- ชื่อหน่วยงาน
+- ชื่อย่อ
+- ตราสัญลักษณ์
+- ที่อยู่
+- ข้อมูลติดต่อ
+- รหัสหนังสือราชการ
+- คำนำหน้าเลขทะเบียน
+- รูปแบบเลขทะเบียน
+
+## Fiscal Year Management
+
+- เพิ่มปีงบประมาณ
+- เลือกปีงบประมาณ
+- เปิดปีใหม่
+- ปิดปี
+- ดูข้อมูลย้อนหลัง
+- กำหนดสิทธิ์แก้ไขข้อมูลย้อนหลัง
+- ตั้งปีเริ่มต้น
+
+การสร้างปีที่มีอยู่แล้วต้องถูกปฏิเสธหรือคืนค่าปีเดิม โดยไม่เขียนทับข้อมูล
+
+ห้ามล้างข้อมูลทั้งหมดเมื่อเปลี่ยนปี
+
+ห้าม Reset Counter ที่เคยมีการออกเลขแล้ว
+
+การรีเซตฐานข้อมูลอนุญาตเฉพาะ Development หรือ Emulator ที่แยกจาก Production อย่างชัดเจน
+
+## Numbering Policy Settings
+
+- ประเภททะเบียน
+- Prefix
+- Suffix
+- Numbering Year
+- Number Format
+- Starting Number
+- Reset Cycle
+- Padding
+- Manual Number Permissions
+
+นโยบายใหม่ต้องมีผลตามรอบที่กำหนด และไม่เปลี่ยนเลขเอกสารย้อนหลัง
+
+## Other Administration
+
+- User Management
+- Role Management
+- Department Management
+- Document Category Management
+- Audit Log
+- Notification Settings
+- System Health
+- Backup Status
+- Data Export
+- Configuration Validation
+
+ไม่ต้องมีเมนูแสดง Source Code หรือช่องให้ผู้ใช้ทั่วไปเปลี่ยน Firebase Project ในหน้าปฏิบัติงาน
+
+ให้จัดทำ Installation Guide และ Deployment Guide ในโฟลเดอร์ docs แทน
+
+---
+
+# 21. NUMBERING ENGINE — CRITICAL REQUIREMENT
+
+สร้าง Numbering Engine กลางที่ทุกโมดูลเรียกใช้งานร่วมกัน
+
+ห้ามแต่ละโมดูลสร้างเลขด้วยตรรกะของตนเอง
+
+## Numbering Series
+
+- INBOUND
+- OUTBOUND
+- ORDER
+- CERTIFICATE
+- DIPLOMA
+- AWARD
+
+แยก Counter ตาม Series และ Numbering Period
+
+## Calendar Policy
+
+แยกข้อมูลดังต่อไปนี้ออกจากกัน:
+
+- fiscalYear
+- calendarYear
+- numberingYear
+- numberingPeriodId
+- documentDate
+- registeredAt
+- createdAt
+
+ปีงบประมาณเริ่มวันที่ 1 ตุลาคม และสิ้นสุดวันที่ 30 กันยายน
+
+ปีปฏิทินเริ่มวันที่ 1 มกราคม และสิ้นสุดวันที่ 31 ธันวาคม
+
+สำหรับเลขทะเบียนหนังสือรับให้ใช้รอบปีปฏิทินตามหลักเกณฑ์งานสารบรรณ
+
+สำหรับทะเบียนประเภทอื่นต้องกำหนดตามหลักเกณฑ์ที่หน่วยงานตรวจสอบและอนุมัติ
+
+ห้ามถือว่าการเลือกปีงบประมาณจาก Dropdown หมายถึงการเริ่มชุดเลขใหม่โดยอัตโนมัติ
+
+ให้กำหนด Production Readiness Gate สำหรับการยืนยัน Numbering Policy ของทุก Series ก่อนเปิดใช้งานจริง
+
+## Automatic Allocation
+
+ดำเนินการผ่าน Cloud Functions และ Firestore Transaction
+
+ขั้นตอน:
+
+1. ตรวจสอบ Authentication
+2. ตรวจสอบสถานะบัญชี ACTIVE
+3. ตรวจสอบ Permission
+4. ตรวจสอบ Input Schema
+5. ตรวจสอบ Numbering Policy
+6. ตรวจสอบว่ารอบการออกเลขเปิดใช้งาน
+7. ตรวจสอบ Idempotency Key
+8. อ่าน Counter
+9. ตรวจสอบการครอบครองเลข
+10. จัดสรรเลขถัดไป
+11. สร้างทะเบียนเอกสาร
+12. บันทึก Number Registry
+13. อัปเดต Counter
+14. บันทึก Audit Log
+15. บันทึกผลลัพธ์สำหรับ Idempotency
+16. Commit Transaction
+17. ส่งเลขทะเบียนกลับให้ผู้ใช้
+
+การอ่านข้อมูลที่จำเป็นทั้งหมดต้องเกิดขึ้นก่อนการเขียนภายใน Transaction
+
+ห้ามเรียก External API ส่ง Notification หรืออัปโหลดไฟล์ภายใน Transaction Callback ที่อาจถูก Retry
+
+## Manual Number Allocation
+
+อนุญาตเฉพาะบทบาทที่ได้รับสิทธิ์
+
+ตรวจสอบรูปแบบเลขโดยแยก Prefix, Sequence และ Year ให้ถูกต้อง
+
+ต้องตรวจสอบเลขซ้ำกับ Number Registry ภายใน Transaction
+
+หากเลข Manual สูงกว่า Counter ปัจจุบัน ให้ปรับ High-Water Mark ตามนโยบาย
+
+หากต้องการใช้เลขที่ต่ำกว่า High-Water Mark ต้องตรวจสอบว่าไม่เคยถูกจัดสรร ไม่อยู่ในช่วง Batch ที่จองไว้ และผู้ดำเนินการมีสิทธิ์ตามนโยบาย
+
+บันทึกเหตุผลการออกเลข Manual และ Audit Log ทุกครั้ง
+
+ห้ามนำเลขที่ยกเลิกกลับมาใช้ใหม่โดยอัตโนมัติ
+
+## Idempotency
+
+ทุกคำขอออกเลขต้องมี Request ID ที่ไม่ซ้ำ
+
+Idempotency Key ต้องผูกกับ UID, Operation และ Payload ที่ผ่านการ Normalize
+
+การส่งคำขอเดิมซ้ำต้องได้รับผลลัพธ์เดิม
+
+หากใช้ Request ID เดิมกับ Payload ที่แตกต่างกัน ต้องปฏิเสธคำขอ
+
+Frontend ต้องรักษา Request ID เดิมเมื่อ Retry หลัง Network Error
+
+## Offline Policy
+
+ไม่อนุญาตให้ออกเลขทะเบียนราชการเมื่อไม่มีการเชื่อมต่อ Backend
+
+ห้ามคาดเดาหรือจองเลขจาก Cached Data
+
+ห้ามแสดงเลขว่าสำเร็จจนกว่า Transaction จะ Commit แล้ว
+
+---
+
+# 22. FIRESTORE DATABASE DESIGN
+
+ใช้ Collection-Based Design โดยเก็บข้อมูลแต่ละรายการเป็น Document แยกกัน
+
+## Collections
+
+users
+staff_profiles
+departments
+fiscal_years
+inbound_documents
+outbound_documents
+orders
+certificates
+certificate_batches
+certificate_items
+tasks
+task_updates
+attachments
+numbering_policies
+number_counters
+number_registry
+idempotency_keys
+notifications
+audit_logs
+system_settings
+device_registrations
+notification_outbox
+
+สามารถเพิ่มเติม Collections ที่จำเป็นได้ แต่ต้องอธิบายหน้าที่และความสัมพันธ์อย่างชัดเจน
+
+## Common Document Fields
+
+- id
+- fiscalYear
+- calendarYear
+- numberingYear
+- numberingPeriodId
+- ownerUid
+- departmentId
+- assignedUids
+- authorizedUids ตามความจำเป็น
+- status
+- createdAt
+- createdBy
+- updatedAt
+- updatedBy
+- version
+- schemaVersion
+
+ใช้ Server Timestamp สำหรับวันเวลาที่เกิดธุรกรรม
+
+วันที่ของหนังสือให้จัดเก็บเป็น Date-Only Value ที่ไม่คลาดเคลื่อนจาก Timezone
+
+ใช้ UID เป็นตัวระบุผู้ใช้หลัก
+
+สามารถเก็บ Name Snapshot และ Department Snapshot สำหรับประวัติย้อนหลัง
+
+ไม่เก็บทะเบียนทั้งปีงบประมาณใน Array ภายใน Document เดียว
+
+ไม่สร้าง Array ที่ขยายได้โดยไม่มีขอบเขต
+
+ใช้ Subcollection หรือ Document แยกสำหรับข้อมูลที่มีจำนวนมาก เช่น Task Updates และ File Versions
+
+## Data Integrity
+
+กำหนด:
+
+- TypeScript Interfaces
+- Zod Validation Schemas
+- Enum Status
+- Required Fields
+- Maximum Field Lengths
+- Reference Validation
+- Optimistic Concurrency Control สำหรับการแก้ไขข้อมูล
+
+ใช้ Version Check หรือ Transaction เพื่อป้องกันการเขียนทับข้อมูลที่ถูกแก้ไขจากผู้ใช้งานอื่น
+
+## Indexes
+
+สร้าง firestore.indexes.json ตาม Query ที่ใช้งานจริง
+
+รองรับ Query ตาม:
+
+- ownerUid
+- assignedUids
+- authorizedUids
+- fiscalYear
+- numberingYear
+- documentDate
+- status
+- departmentId
+- sequenceNumber
+- createdAt
+
+ใช้ Pagination และ Query Limits
+
+Firestore Security Rules ไม่ใช่ตัวกรองข้อมูล ดังนั้น Query ต้องกำหนดเงื่อนไขที่สอดคล้องกับขอบเขตสิทธิ์ตั้งแต่ต้น
+
+ห้ามโหลดข้อมูลทั้งหมดแล้วซ่อนเฉพาะรายการที่ไม่มีสิทธิ์ใน Frontend
+
+สำหรับการค้นหาชื่อเรื่องภาษาไทยแบบมีคำอยู่กลางข้อความ ให้ใช้กลไกที่รองรับจริง เช่น Server-side Search ที่ตรวจสอบสิทธิ์และจำกัดขอบเขตการอ่าน หรือดัชนีค้นหาที่ออกแบบเฉพาะ
+
+ต้องรักษาความสามารถค้นหาจากระบบเดิม ไม่จำกัดผลการค้นหาเพียงหน้าปัจจุบันโดยไม่แจ้งผู้ใช้
+
+ไม่เพิ่มบริการค้นหาภายนอกที่มีค่าใช้จ่ายหรือส่งข้อมูลราชการออกนอกระบบโดยไม่ได้รับอนุญาต
+
+---
+
+# 23. FIREBASE STORAGE ARCHITECTURE
+
+ใช้ Firebase Storage สำหรับไฟล์เอกสารทั้งหมด
+
+## Storage Path
+
+saraban/{fiscalYear}/{category}/{documentId}/{attachmentId}
+
+กำหนด Category เช่น
+
+- inbound
+- outbound
+- orders
+- certificates
+- diplomas
+- awards
+- task-evidence
+- miscellaneous
+
+ใช้ ID ที่ระบบสร้างขึ้นแทนการใช้ชื่อจริงของบุคลากรหรือชื่อไฟล์เป็นตัวระบุหลัก
+
+## File Policy
+
+- PDF เป็นประเภทหลัก
+- JPEG และ PNG สำหรับหลักฐานที่จำเป็น
+- ขนาดสูงสุด 20 MiB ต่อไฟล์
+- ตรวจสอบ MIME Type
+- ตรวจสอบขนาดจริง
+- ตรวจสอบเนื้อหาและ File Signature ฝั่ง Backend
+- ป้องกันไฟล์ที่ไม่รองรับ
+- ป้องกันการเขียนทับไฟล์โดยไม่ได้รับอนุญาต
+
+จัดให้มีกระบวนการ Quarantine และ Malware Scanning ตามมาตรการที่หน่วยงานอนุมัติ
+
+หากยังไม่ได้ตั้งค่าบริการตรวจสอบไฟล์อันตราย ต้องระบุข้อจำกัดให้ Admin ทราบ และห้ามแสดงว่าไฟล์ผ่านการสแกนแล้ว
+
+## Attachment Metadata
+
+- attachmentId
+- parentDocumentId
+- parentDocumentType
+- originalFileName
+- storagePath
+- contentType
+- sizeBytes
+- version
+- uploadedByUid
+- uploadedAt
+- checksum ตามความเหมาะสม
+- validationStatus
+- attachmentStatus
+
+## Upload Workflow
+
+1. ตรวจสอบสิทธิ์
+2. สร้าง Upload Session
+3. สร้าง Attachment Metadata สถานะ PENDING_UPLOAD
+4. อัปโหลดไฟล์จริงไปยังพื้นที่ที่กำหนด
+5. แสดง Upload Progress
+6. ตรวจสอบข้อมูลไฟล์ฝั่ง Backend
+7. ตรวจสอบสิทธิ์ของเอกสารที่เกี่ยวข้องอีกครั้ง
+8. เปลี่ยนสถานะเป็น READY เมื่อสำเร็จ
+9. เชื่อมโยง Attachment ID กับทะเบียน
+10. บันทึก Audit Log
+
+รองรับสถานะ:
+
+- PENDING_UPLOAD
+- UPLOADING
+- VALIDATING
+- READY
+- FAILED
+- QUARANTINED
+
+หากอัปโหลดสำเร็จแต่บันทึก Metadata ไม่สำเร็จ ต้องมีระบบ Retry และ Reconciliation
+
+จัดการ Orphan Files อย่างปลอดภัยตามนโยบายที่กำหนด
+
+การเปลี่ยนไฟล์ต้องสร้าง Version ใหม่ ไม่เขียนทับฉบับเดิมโดยอัตโนมัติ
+
+## Secure Download
+
+จัดเก็บ Storage Path เป็นข้อมูลอ้างอิงหลัก
+
+ใช้การดาวน์โหลดที่ตรวจสอบสิทธิ์จริง เช่น Firebase SDK Direct Download ตาม Security Rules หรือ Backend ที่ตรวจสอบสิทธิ์ก่อนส่งไฟล์
+
+ไม่ใช้ getDownloadURL แบบ Token ถาวรเป็นกลไกควบคุมสิทธิ์ของเอกสารราชการ
+
+หากใช้ Signed URL อายุสั้น ต้องระบุข้อจำกัดเรื่องการเพิกถอนสิทธิ์ระหว่างช่วงที่ URL ยังไม่หมดอายุ
+
+ห้ามสร้างหรือเก็บ Firebase Download Token แบบถาวรให้เข้าถึงเอกสารได้โดยไม่ต้องตรวจสอบสิทธิ์
+
+ตรวจสอบ CORS และการแสดง PDF Preview ให้ทำงานได้จริงบน Vercel
+
+---
+
+# 24. SECURITY REQUIREMENTS
+
+## Firestore Security Rules
+
+ใช้ Rules Version 2
+
+Default Deny
+
+อนุญาตเฉพาะ Path และ Operation ที่ระบุอย่างชัดเจน
+
+ตรวจสอบ:
+
+- request.auth
+- Account Status
+- User Roles
+- Document Ownership
+- Assigned User
+- Authorized User
+- Allowed Fields
+
+ห้ามใช้ allow read, write: if true
+
+ห้ามให้ Client แก้ไข:
+
+- Number Counters
+- Number Registry
+- Roles
+- Account Status
+- Audit Logs
+- Approval Records
+- Protected Document Status
+- Idempotency Records
+
+ข้อมูลสำคัญทั้งหมดที่ต้องแก้ไขผ่าน Backend ให้ปฏิเสธ Client Write
+
+## Storage Security Rules
+
+ตรวจสอบ:
+
+- Authentication
+- Active Account
+- Document Permission
+- Allowed Storage Path
+- Upload Session
+- File Size
+- Content Type
+
+แยกเงื่อนไข create, update และ delete
+
+ห้าม Public Read
+
+ห้าม Public Write
+
+ห้ามผู้ใช้ทั่วไปเขียนทับหรือลบไฟล์เอกสารราชการ
+
+## Application Security
+
+ป้องกัน:
+
+- Cross-Site Scripting
+- Stored XSS
+- Privilege Escalation
+- Unauthorized Access
+- Insecure Direct Object References
+- File Upload Abuse
+- Mass Assignment
+- Duplicate Requests
+- Data Leakage
+- Unauthorized Exports
+
+ห้ามใช้ dangerouslySetInnerHTML กับข้อมูลผู้ใช้งานโดยไม่มี Sanitization ที่เหมาะสม
+
+กำหนด Content Security Policy ที่สอดคล้องกับ Firebase, Fonts, Service Worker และทรัพยากรจริงที่ใช้
+
+เพิ่ม Security Headers ที่เหมาะสม ได้แก่
+
+- X-Content-Type-Options
+- Frame Protection
+- Referrer-Policy
+- Permissions-Policy
+- HTTPS Security Policy
+
+ใช้ Firebase App Check ตาม Provider ที่รองรับ
+
+ทดสอบ App Check ใน Development ก่อนเปิด Enforcement ใน Production
+
+App Check ไม่ใช่สิ่งทดแทน Authentication หรือ Authorization
+
+ใช้ Rate Limiting ตาม UID และ Operation สำหรับธุรกรรมที่เสี่ยงต่อการใช้งานเกินขอบเขต
+
+---
+
+# 25. AUDIT TRAIL AND DOCUMENT CANCELLATION
+
+สร้าง Append-Only Audit Log ผ่าน Trusted Backend
+
+บันทึกเหตุการณ์สำคัญ ได้แก่
+
+- อนุมัติบัญชี
+- เปลี่ยนสิทธิ์
+- ระงับบัญชี
+- ออกเลขทะเบียน
+- ออกเลข Manual
+- จัดสรรเลขวุฒิบัตร
+- แก้ไขเอกสาร
+- เปลี่ยนสถานะ
+- แนบไฟล์
+- เปลี่ยนเวอร์ชันไฟล์
+- เกษียนสั่งการ
+- มอบหมายงาน
+- รายงานผล
+- อนุมัติปิดงาน
+- ยกเลิกเลขทะเบียน
+- ตั้งค่าระบบ
+
+Audit Log Fields:
+
+- eventId
+- actorUid
+- actorNameSnapshot
+- action
+- resourceType
+- resourceId
+- timestamp
+- requestId
+- changeSummary
+- reason
+
+ไม่บันทึกรหัสผ่าน Secret Token หรือเนื้อหาเอกสารอ่อนไหวทั้งหมดลง Log
+
+ป้องกันการแก้ไขและลบ Audit Log จากผู้ใช้ทั่วไป รวมถึง Admin ผ่านหน้าจอปกติ
+
+สำหรับเอกสารราชการ ให้ใช้ Cancellation หรือ Soft Delete แทน Hard Delete
+
+ต้องเก็บเลขทะเบียนเดิม เหตุผล ผู้ยกเลิก และวันเวลายกเลิก
+
+เลขที่ถูกยกเลิกต้องยังคงปรากฏในทะเบียนตามสิทธิ์และเงื่อนไขรายงาน
+
+---
+
+# 26. UI/UX DESIGN SYSTEM
+
+ออกแบบให้มีความเป็นมืออาชีพ ทันสมัย สะอาดตา และเหมาะสำหรับหน่วยงานราชการ
+
+ใช้สไตล์ Modern Government Dashboard
+
+## Color Palette
+
+Primary Navy: #1E3A8A
+
+Dark Navy: #172554
+
+Accent Gold: #B45309
+
+Gold Highlight: #D97706
+
+Background: #F1F5F9
+
+Surface: #FFFFFF
+
+Text Primary: #0F172A
+
+Text Secondary: #475569
+
+Border: #E2E8F0
+
+Success: #059669
+
+Warning: #D97706
+
+Danger: #DC2626
+
+Info: #2563EB
+
+## Typography
+
+- Prompt สำหรับ Heading
+- Sarabun สำหรับ Body Text
+- รองรับภาษาไทยอย่างสมบูรณ์
+- ใช้ Font Weight และ Hierarchy ที่ชัดเจน
+
+หากมีตราสัญลักษณ์จริงจาก Source Code เดิม ให้รักษาไว้เป็น Asset แยกไฟล์
+
+ห้ามสร้างตราสัญลักษณ์ราชการขึ้นใหม่เพื่อใช้แทนตราจริงโดยไม่ได้รับอนุญาต
+
+## Main Layout
+
+ใช้ Sidebar Layout
+
+### Sidebar
+
+แสดง Logo, System Name และเมนูตามสิทธิ์
+
+จัดกลุ่มเมนู:
+
+ภาพรวม
+
+- Dashboard
+
+งานสารบรรณ
+
+- หนังสือรับ
+- หนังสือส่ง
+- คำสั่งสถานศึกษา
+- หนังสือรับรอง
+- วุฒิบัตรและเกียรติบัตร
+
+การบริหารงาน
+
+- ติดตามงาน ผอ.
+- คลังเอกสาร
+- ทำเนียบบุคลากร
+- รายงานและสถิติ
+
+การจัดการ
+
+- ศูนย์แจ้งเตือน
+- ตั้งค่าระบบ
+
+### Top Navigation
+
+แสดง:
+
+- ชื่อหน่วยงาน
+- ตัวเลือกปีงบประมาณ
+- Breadcrumb
+- Notification Bell
+- จำนวนแจ้งเตือนที่ยังไม่ได้อ่าน
+- ชื่อผู้ใช้งาน
+- บทบาทที่ได้รับอนุญาต
+- User Menu
+- Logout
+
+### Main Content
+
+รองรับ:
+
+- Statistic Cards
+- Search and Filter Bar
+- Data Tables
+- Pagination
+- Status Chips
+- Priority Chips
+- Modals
+- Detail Drawer
+- Confirmation Dialogs
+- Upload Progress
+- Task Timeline
+- Charts
+
+## Responsive Behavior
+
+Desktop: Sidebar แบบเต็มหรือย่อได้
+
+Tablet: Sidebar แบบ Collapse
+
+Mobile: Drawer Navigation และ Card View สำหรับข้อมูลที่เหมาะสม
+
+ทุกฟอร์มต้องมี Label ชัดเจน ข้อความผิดพลาดภาษาไทย Keyboard Navigation และ Focus State
+
+ไม่ใช้สีเป็นสัญญาณสถานะเพียงอย่างเดียว
+
+หลีกเลี่ยง Animation ที่รบกวนการปฏิบัติงาน
+
+---
+
+# 27. ENVIRONMENT CONFIGURATION
+
+สร้าง .env.example
+
+กำหนดตัวแปรอย่างน้อย:
+
+VITE_FIREBASE_API_KEY=
+
+VITE_FIREBASE_AUTH_DOMAIN=
+
+VITE_FIREBASE_PROJECT_ID=
+
+VITE_FIREBASE_STORAGE_BUCKET=
+
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+
+VITE_FIREBASE_APP_ID=
+
+VITE_FIREBASE_VAPID_KEY=
+
+VITE_FIREBASE_FUNCTIONS_REGION=
+
+VITE_FIREBASE_APP_CHECK_SITE_KEY=
+
+VITE_USE_FIREBASE_EMULATOR=
+
+ใช้ Firebase Project เดิมสำหรับ Production หากได้รับการยืนยันว่าเหมาะสม:
+
+yingo-e-filling
+
+ค่า Config จริงให้ผู้ดูแลระบบกรอกจาก Firebase Console
+
+ห้ามสร้าง API Key หรือ Credentials สมมติขึ้นมาแทนของจริง
+
+ห้ามเดา Storage Bucket จาก Project ID
+
+ใช้ Bucket Name ที่ปรากฏใน Firebase Console
+
+ตัวแปร VITE_ ทั้งหมดถือเป็นข้อมูลฝั่ง Client ไม่ใช่ที่เก็บ Secret
+
+ห้ามเก็บ Firebase Admin Private Key, Service Account Credentials หรือ Server Secrets ในตัวแปร VITE_
+
+กำหนด Secret Management ฝั่ง Backend ตามแนวทางที่ Firebase รองรับ
+
+แยก Environment อย่างชัดเจน:
+
+- Local Development
+- Firebase Emulator
+- Vercel Preview
+- Production
+
+Preview ต้องไม่เชื่อมต่อ Production Database โดยไม่ตั้งใจ
+
+หากไม่มี Firebase Config ให้แสดงหน้า Configuration Required และคู่มือสำหรับ Admin
+
+ห้ามสลับไปใช้ Mock Data แบบเงียบ ๆ
+
+---
+
+# 28. RECOMMENDED PROJECT STRUCTURE
+
+สร้างโครงสร้างโปรเจกต์อย่างน้อยดังนี้
+
+```
+yingo-e-saraban/
+├── public/
+│   ├── logo.png
+│   └── favicon.ico
+├── src/
+│   ├── app/
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── forms/
+│   │   ├── tables/
+│   │   └── feedback/
+│   ├── layouts/
+│   ├── contexts/
+│   ├── hooks/
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── dashboard/
+│   │   ├── inbound/
+│   │   ├── outbound/
+│   │   ├── orders/
+│   │   ├── certificates/
+│   │   ├── diplomas/
+│   │   ├── tasks/
+│   │   ├── archive/
+│   │   ├── staff/
+│   │   ├── reports/
+│   │   ├── notifications/
+│   │   └── administration/
+│   ├── services/
+│   │   ├── firebase.ts
+│   │   ├── auth.service.ts
+│   │   ├── firestore.service.ts
+│   │   ├── storage.service.ts
+│   │   ├── functions.service.ts
+│   │   └── messaging.service.ts
+│   ├── schemas/
+│   ├── types/
+│   ├── utils/
+│   ├── styles/
+│   ├── workers/
+│   └── main.tsx
+├── functions/
+│   ├── src/
+│   │   ├── auth/
+│   │   ├── authorization/
+│   │   ├── numbering/
+│   │   ├── documents/
+│   │   ├── storage/
+│   │   ├── tasks/
+│   │   ├── notifications/
+│   │   ├── audit/
+│   │   ├── administration/
+│   │   └── index.ts
+│   ├── package.json
+│   └── tsconfig.json
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── rules/
+│   └── e2e/
+├── scripts/
+│   ├── bootstrap-admin/
+│   └── development-seed/
+├── docs/
+│   ├── SYSTEM_SPECIFICATION.md
+│   ├── DATABASE_SCHEMA.md
+│   ├── PERMISSION_MATRIX.md
+│   ├── FIREBASE_SETUP.md
+│   ├── DEPLOYMENT.md
+│   ├── BACKUP_RECOVERY.md
+│   ├── TEST_PLAN.md
+│   └── DEVELOPMENT_STATUS.md
+├── firestore.rules
+├── firestore.indexes.json
+├── storage.rules
+├── firebase.json
+├── vercel.json
+├── vite.config.ts
+├── tsconfig.json
+├── package.json
+├── package-lock.json
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+ให้สร้าง Service Worker Source และ Build Configuration ที่สามารถสร้างไฟล์ Messaging Service Worker ใน Output Directory ได้จริง
+
+ไม่จำเป็นต้องสร้างโฟลเดอร์เปล่าที่ไม่มีหน้าที่
+
+ไฟล์ทุกไฟล์ที่สร้างต้องมีความสัมพันธ์และถูกเรียกใช้งานอย่างถูกต้อง
+
+---
+
+# 29. DEPLOYMENT REQUIREMENTS
+
+## GitHub
+
+เตรียมโปรเจกต์ให้สามารถ Push ขึ้น GitHub Private Repository ได้
+
+สร้าง .gitignore ให้ครอบคลุม:
+
+- node_modules
+- dist
+- .env
+- .env.*
+- .vercel
+- Firebase Local Files
+- Service Account Keys
+- Private Keys
+- Logs
+- Database Backups
+- เอกสารราชการจริง
+
+ยกเว้น .env.example ให้สามารถ Commit ได้
+
+จัดเก็บ Lock Files ที่จำเป็น
+
+ตั้งค่า Development Branch และ Main Branch ตามความเหมาะสม
+
+## Vercel
+
+กำหนด Framework Preset เป็น Vite
+
+Build Command:
+
+npm run build
+
+Output Directory:
+
+dist
+
+สร้าง vercel.json สำหรับ SPA Routing และ Security Headers
+
+ต้องไม่ให้ Routing Rewrite ขัดขวาง:
+
+- JavaScript Assets
+- CSS Assets
+- Images
+- Fonts
+- Service Worker
+- Static Files
+
+ทดสอบการ Refresh หน้า Nested Route
+
+จัดทำคู่มือตั้งค่า Environment Variables และ Production Domain
+
+## Firebase
+
+สร้างคู่มือติดตั้งครอบคลุม:
+
+1. Firebase Project
+2. Web App Registration
+3. Firebase SDK แบบ npm
+4. Authentication Email/Password
+5. Cloud Firestore
+6. Firebase Storage
+7. Cloud Functions
+8. Cloud Messaging
+9. VAPID Configuration
+10. Authorized Domains
+11. App Check
+12. Firestore Rules
+13. Storage Rules
+14. Firestore Indexes
+15. Firebase CLI
+16. Firebase Emulator
+17. Admin Bootstrap
+18. Billing Configuration
+19. Budget Alerts
+20. Backup Configuration
+
+ให้แยกการ Deploy Firebase Backend ออกจาก Vercel Frontend
+
+ตัวอย่างคำสั่งที่ต้องรองรับหรือมีคู่มือ:
+
+```
+npm ci
+npm run dev
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+firebase emulators:start
+firebase deploy --only firestore:rules,firestore:indexes,storage,functions
+```
+
+กำหนดให้ตรวจสอบ Firebase Project ปลายทางอย่างชัดเจนก่อน Deploy
+
+ห้าม Deploy ไปยัง Production โดยอัตโนมัติระหว่างการพัฒนา
+
+Firebase Storage และ Cloud Functions ต้องมีการตั้งค่าแผนบริการที่รองรับ
+
+ต้องระบุว่า Budget Alert เป็นการแจ้งเตือน ไม่ใช่ Hard Spending Cap
+
+ตรวจสอบเงื่อนไขการใช้บริการ Vercel สำหรับหน่วยงานก่อน Production Deployment
+
+---
+
+# 30. BACKUP AND RECOVERY
+
+สร้างแนวทางสำรองข้อมูลสำหรับ Firestore และ Firebase Storage
+
+ต้องมี:
+
+- Backup Policy
+- Backup Schedule ตามนโยบายที่ได้รับอนุมัติ
+- Storage Backup Strategy
+- Restore Procedure
+- Restore Verification
+- Disaster Recovery Guide
+- Data Retention Policy
+- Rollback Guide
+
+ห้ามแสดงสถานะว่ามี Backup สำเร็จหากไม่มีผลการสำรองข้อมูลจริง
+
+ทดสอบ Restore ใน Environment แยกจาก Production
+
+การ Restore ต้องไม่ทำให้ Number Counters ถอยหลังจนเกิดเลขทะเบียนซ้ำ
+
+หาก Restore ข้อมูลเก่า ต้องตรวจสอบ Number Registry และ High-Water Mark ก่อนเปิดให้ผู้ใช้งานออกเลขอีกครั้ง
+
+ห้ามให้ผู้ใช้ทั่วไปดาวน์โหลดข้อมูลสำรองทั้งหมดของหน่วยงาน
+
+ไม่กำหนดการลบเอกสารราชการอัตโนมัติจนกว่าจะได้รับนโยบายการเก็บรักษาเอกสารที่หน่วยงานอนุมัติ
+
+---
+
+# 31. PERFORMANCE AND COST OPTIMIZATION
+
+กำหนด:
+
+- Pagination
+- Lazy Loading
+- Route-Based Code Splitting
+- Debounced Search
+- Query Limits
+- Firestore Composite Indexes
+- Scoped Real-time Listeners
+- Listener Cleanup
+- Efficient Aggregation
+- Upload Progress
+- Retry with Backoff
+- Error Boundary
+
+ห้ามเปิด Real-time Listener ให้ทุก Collection โดยไม่มีเงื่อนไข
+
+ห้ามโหลดข้อมูลทุกปีงบประมาณพร้อมกันโดยไม่จำเป็น
+
+ห้ามอ่าน Collection ทั้งหมดทุกครั้งที่ Dashboard Render
+
+สำหรับ Dashboard ให้ใช้ Aggregation Query หรือข้อมูลสรุปที่ Backend จัดการ โดยรักษาขอบเขตสิทธิ์และความถูกต้อง
+
+ไม่ Cache เอกสารราชการไว้ใน Service Worker หรือ Persistent Browser Storage โดยไม่มีนโยบายที่ได้รับอนุญาต
+
+เมื่อ Logout ต้องยกเลิก Listeners และล้างข้อมูล Session ที่ไม่ควรคงอยู่
+
+---
+
+# 32. GOVERNMENT DATA PROTECTION
+
+ระบบใช้สำหรับเอกสารราชการภายในหน่วยงาน
+
+คำนึงถึง:
+
+- ระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ พ.ศ. 2526 และฉบับแก้ไขเพิ่มเติม
+- หลักเกณฑ์ระบบสารบรรณอิเล็กทรอนิกส์
+- การคุ้มครองข้อมูลส่วนบุคคล
+- การกำหนดสิทธิ์เข้าถึงข้อมูล
+- การเก็บรักษาเอกสาร
+- การตรวจสอบย้อนหลัง
+- นโยบายการใช้งาน Cloud ของหน่วยงาน
+
+V2.0 ไม่รองรับการจัดเก็บเอกสารที่มีชั้นความลับของทางราชการจนกว่าจะผ่านการประเมินและได้รับอนุญาต
+
+เพิ่มข้อความเตือนและกระบวนการปฏิเสธการจัดเก็บเอกสารประเภทดังกล่าวตามนโยบาย
+
+ชั้นความเร็วไม่ใช่ชั้นความลับ
+
+ห้ามส่งข้อมูลราชการไปยัง Gemini API, External AI Service หรือบริการ OCR ภายนอกโดยอัตโนมัติ
+
+ห้ามสร้างหรือแทรกลายเซ็นผู้บริหารโดยไม่ได้รับอนุญาต
+
+ไม่กล่าวอ้างว่าระบบได้รับการรับรองตามกฎหมายหรือมาตรฐานที่ยังไม่ได้ผ่านการตรวจสอบ
+
+---
+
+# 33. TESTING AND ACCEPTANCE CRITERIA
+
+ต้องสร้างชุดทดสอบจริงครอบคลุมรายการต่อไปนี้
+
+## Authentication Tests
+
+AUTH-01: เข้าสู่ระบบด้วยบัญชีจริงได้
+
+AUTH-02: ผู้ไม่เข้าสู่ระบบเข้าถึงข้อมูลราชการไม่ได้
+
+AUTH-03: ผู้สมัครที่รออนุมัติเข้าถึงทะเบียนไม่ได้
+
+AUTH-04: ผู้ใช้เปลี่ยน Role ของตนเองไม่ได้
+
+AUTH-05: บัญชีที่ถูกระงับถูกปฏิเสธแม้ยังมี Session เดิม
+
+AUTH-06: ลืมรหัสผ่านและ Reset Password ได้
+
+## Database Tests
+
+DB-01: บันทึกข้อมูลแล้ว Refresh ข้อมูลไม่หาย
+
+DB-02: ผู้ใช้สองอุปกรณ์เห็นข้อมูลที่อัปเดตจริง
+
+DB-03: เพิ่มปีเดิมไม่เขียนทับข้อมูล
+
+DB-04: เลือกปีงบประมาณไม่ Reset Counter
+
+DB-05: การแก้ไขข้อมูลพร้อมกันไม่ทำให้ข้อมูลสูญหายโดยไม่มีการแจ้งเตือน
+
+DB-06: Production เริ่มต้นโดยไม่มีข้อมูลบุคลากรและเอกสารจำลอง
+
+## Numbering Tests
+
+NUM-01: ผู้ใช้ 20 คนขอเลขพร้อมกันแล้วไม่เกิดเลขซ้ำ
+
+NUM-02: เลข Manual ที่ซ้ำถูกปฏิเสธ
+
+NUM-03: วุฒิบัตร 30 และ 50 ฉบับมีช่วงเลขไม่ทับกัน
+
+NUM-04: Counter วุฒิบัตรและเกียรติบัตรแยกกัน
+
+NUM-05: Request ID เดิมไม่ออกเลขเพิ่ม
+
+NUM-06: Request ID เดิมกับ Payload ใหม่ถูกปฏิเสธ
+
+NUM-07: เลขยกเลิกไม่ถูกนำกลับมาใช้
+
+NUM-08: เปลี่ยนปีงบประมาณโดยไม่เปลี่ยนรอบเลขที่ยังใช้งาน
+
+NUM-09: ออกเลขช่วงก่อนและหลังเที่ยงคืนตามเวลาไทยได้ถูกต้อง
+
+NUM-10: Network Error ไม่ทำให้เกิดการออกเลขซ้ำเมื่อ Retry
+
+## Document and Storage Tests
+
+DOC-01: อัปโหลด PDF จริงได้
+
+DOC-02: เปิดอ่าน PDF จริงได้
+
+DOC-03: ผู้ไม่มีสิทธิ์เปิดไฟล์ไม่ได้
+
+DOC-04: ปฏิเสธไฟล์เกิน 20 MiB
+
+DOC-05: ปฏิเสธไฟล์ประเภทที่ไม่อนุญาต
+
+DOC-06: ตรวจสอบไฟล์ที่ MIME Type ไม่ตรงกับเนื้อหา
+
+DOC-07: อัปโหลดล้มเหลวไม่แสดงสถานะ ATTACHED
+
+DOC-08: เปลี่ยนไฟล์แล้วรักษา Version เดิม
+
+DOC-09: ผู้ใช้ทั่วไปไม่สามารถเขียนทับหรือลบไฟล์โดยไม่มีสิทธิ์
+
+## Task Workflow Tests
+
+TASK-01: ผอ. สั่งการและมอบหมายงานได้
+
+TASK-02: ผู้รับผิดชอบรับทราบงานได้
+
+TASK-03: รายงานความคืบหน้าได้
+
+TASK-04: แนบหลักฐานได้
+
+TASK-05: ส่งงานให้ ผอ. ตรวจสอบได้
+
+TASK-06: ผอ. ส่งกลับแก้ไขได้
+
+TASK-07: ผอ. อนุมัติปิดงานได้
+
+TASK-08: ผู้ไม่มีสิทธิ์ไม่สามารถอนุมัติปิดงานแทน ผอ.
+
+TASK-09: งานเกินกำหนดคำนวณได้ถูกต้อง
+
+## Archive Tests
+
+ARC-01: คลังเอกสารแยกตามประเภทได้
+
+ARC-02: กรองตามปีงบประมาณได้
+
+ARC-03: ค้นหาจากข้อมูลที่ได้รับอนุญาตได้
+
+ARC-04: แสดงเอกสารรอแนบไฟล์ได้
+
+ARC-05: ผู้ใช้ไม่สามารถค้นพบข้อมูลของผู้อื่นที่ไม่มีสิทธิ์
+
+## Notification Tests
+
+NOTI-01: In-App Notification เกิดจากเหตุการณ์จริง
+
+NOTI-02: จำนวนข้อความยังไม่ได้อ่านถูกต้อง
+
+NOTI-03: Web Push ทำงานบนเบราว์เซอร์ที่รองรับและได้รับอนุญาต
+
+NOTI-04: ระบบยังทำงานได้เมื่อปฏิเสธ Push Permission
+
+NOTI-05: Notification Click ตรวจสอบสิทธิ์ก่อนเปิดเอกสาร
+
+NOTI-06: ไม่มีข้อมูลราชการอ่อนไหวใน Push Payload
+
+NOTI-07: Scheduled Notifications ไม่ถูกส่งซ้ำโดยไม่จำเป็น
+
+## Report Tests
+
+REP-01: พิมพ์ทะเบียนทั้ง 5 ประเภทได้
+
+REP-02: Export XLSX และ CSV ได้
+
+REP-03: รายงานตรงกับ Filter
+
+REP-04: ผู้ใช้ Export เฉพาะข้อมูลที่มีสิทธิ์
+
+REP-05: ป้องกัน Spreadsheet Formula Injection
+
+## Security Tests
+
+SEC-01: Firestore Rules ผ่าน Allow/Deny Tests
+
+SEC-02: Storage Rules ผ่าน Allow/Deny Tests
+
+SEC-03: Client ไม่สามารถแก้ไข Counter ได้โดยตรง
+
+SEC-04: Client ไม่สามารถแก้ไข Role หรือ Audit Log ได้
+
+SEC-05: ไม่มี Private Key ใน GitHub
+
+SEC-06: ไม่สามารถเข้าถึงเอกสารผ่านการเปลี่ยน Document ID
+
+SEC-07: ไม่เกิด Stored XSS จากชื่อเรื่องและชื่อไฟล์
+
+## Deployment Tests
+
+DEP-01: npm ci สำเร็จ
+
+DEP-02: Type Check ผ่าน
+
+DEP-03: Lint ผ่าน
+
+DEP-04: Unit Tests ผ่าน
+
+DEP-05: Integration Tests ผ่าน
+
+DEP-06: Production Build ผ่าน
+
+DEP-07: Nested Route Refresh ทำงานได้
+
+DEP-08: Messaging Service Worker ถูกเผยแพร่อย่างถูกต้อง
+
+DEP-09: Vercel Preview ไม่ใช้ Production Firebase โดยไม่ตั้งใจ
+
+DEP-10: Backup and Restore ได้รับการทดสอบ
+
+DEP-11: ทดสอบระบบบน Desktop และ Mobile
+
+รายงานผลการทดสอบโดยแยก PASS, FAIL, BLOCKED และ NOT_RUN
+
+ห้ามระบุว่าผ่านหากยังไม่ได้รัน
+
+---
+
+# 34. DEVELOPMENT ROADMAP
+
+พัฒนาระบบตามลำดับ Phase ดังนี้
+
+## Phase 1 — Application Foundation
+
+สร้าง:
+
+- React + TypeScript + Vite
+- Project Structure
+- Design System
+- Sidebar Layout
+- Routing
+- Firebase Configuration
+- Authentication
+- Account Approval
+- Role Management
+- Initial Security Rules
+- Admin Bootstrap
+- Emulator Configuration
+
+## Phase 2 — Database and Numbering Engine
+
+สร้าง:
+
+- Database Schemas
+- Shared Types
+- Validation Schemas
+- Firestore Collections
+- Indexes
+- Numbering Engine
+- Atomic Transactions
+- Manual Numbering
+- Idempotency
+- Audit Log
+- Concurrent Request Tests
+
+## Phase 3 — Core Saraban Modules
+
+สร้างทะเบียนหลักทั้งหมด:
+
+- หนังสือรับ
+- หนังสือส่ง
+- คำสั่งสถานศึกษา
+- หนังสือรับรอง
+- วุฒิบัตรและเกียรติบัตร
+
+## Phase 4 — File Storage and Archive
+
+สร้าง:
+
+- File Upload
+- File Validation
+- File Versioning
+- Secure Download
+- PDF Preview
+- Digital Archive
+- File Recovery
+
+## Phase 5 — Director Workflow
+
+สร้าง:
+
+- Document Proposal
+- Director Instruction
+- Task Assignment
+- Acknowledgment
+- Progress Tracking
+- Task Submission
+- Revision
+- Approval
+- Task Timeline
+
+## Phase 6 — Notifications and Reports
+
+สร้าง:
+
+- In-App Notifications
+- Firebase Cloud Messaging
+- Web Push
+- Service Worker
+- Scheduled Notifications
+- Dashboard Statistics
+- Print Templates
+- Excel and CSV Export
+
+## Phase 7 — Administration and Production Hardening
+
+สร้าง:
+
+- System Administration
+- Fiscal Year Management
+- Numbering Policies
+- Security Hardening
+- Backup and Recovery
+- System Health
+- Documentation
+- GitHub Configuration
+- Vercel Configuration
+- Final Integration Tests
+
+ทุก Phase ต้องสร้าง Source Code ที่ใช้งานได้จริง ไม่ใช่เพียงอธิบายแนวทาง
+
+อัปเดต docs/DEVELOPMENT_STATUS.md ทุกครั้งที่ดำเนินการแต่ละ Phase
+
+---
+
+# 35. REQUIRED DELIVERABLES
+
+เมื่อพัฒนาครบ ให้ส่งมอบ:
+
+1. Complete Frontend Source Code
+2. Complete Backend Source Code
+3. Firebase Configuration
+4. Firestore Security Rules
+5. Storage Security Rules
+6. Firestore Indexes
+7. Cloud Functions
+8. Notification Service Worker
+9. Environment Variables Template
+10. Admin Bootstrap Script
+11. Firebase Emulator Configuration
+12. Unit Test Suite
+13. Integration Test Suite
+14. Security Rules Test Suite
+15. End-to-End Test Suite
+16. Database Schema Documentation
+17. Permission Matrix
+18. Installation Guide
+19. GitHub Deployment Guide
+20. Vercel Deployment Guide
+21. Firebase Backend Deployment Guide
+22. Backup and Recovery Guide
+23. User Manual ภาษาไทย
+24. Administrator Manual ภาษาไทย
+25. Production Readiness Checklist
+26. Known Limitations
+27. Development Status Report
+
+---
+
+# 36. DEVELOPMENT EXECUTION INSTRUCTIONS
+
+เริ่มต้นโดยดำเนินการดังนี้
+
+ขั้นตอนที่ 1:
+
+ศึกษา Master Prompt ทั้งหมดและ Source Code เดิมหากได้รับแนบมาด้วย
+
+ขั้นตอนที่ 2:
+
+สร้าง System Specification และ Feature Traceability Matrix เพื่อยืนยันว่าฟังก์ชันเดิมทั้งหมดได้รับการรักษา
+
+ขั้นตอนที่ 3:
+
+สร้าง Project Architecture, Database Schema, Permission Matrix และ Workflow State Machine
+
+ขั้นตอนที่ 4:
+
+สร้าง Source Code สำหรับ Phase 1 โดยเริ่มทำงานจริงใน Project Workspace ทันที
+
+ขั้นตอนที่ 5:
+
+ทดสอบ Build, Authentication, Role Management และ Security Rules ที่เกี่ยวข้อง
+
+ขั้นตอนที่ 6:
+
+รายงานผล Phase 1 โดยระบุ:
+
+- ไฟล์ที่สร้าง
+- ไฟล์ที่แก้ไข
+- ฟังก์ชันที่เสร็จแล้ว
+- ฟังก์ชันที่ยังไม่เสร็จ
+- การทดสอบที่รันจริง
+- ข้อผิดพลาดที่พบ
+- Configuration ที่ผู้ดูแลต้องตั้งค่า
+- ขั้นตอนถัดไป
+
+จากนั้นดำเนินการ Phase ถัดไปตามคำสั่งของผู้ดูแลโครงการ
+
+หากมีข้อจำกัดด้าน Workspace, Tool, Runtime หรือจำนวนไฟล์ ให้ระบุข้อจำกัดจริง และแบ่งงานเป็นส่วนที่ตรวจสอบได้
+
+ห้ามเขียนทับไฟล์เดิมที่ผ่านการทดสอบแล้วโดยไม่มีเหตุผล
+
+ห้ามลดทอนข้อกำหนดด้านความปลอดภัยเพื่อให้ Preview ทำงานได้ง่ายขึ้น
+
+หากยังไม่มี Firebase Credentials ให้สร้าง Configuration และ Emulator Integration ที่ถูกต้อง โดยไม่สร้างข้อมูลจำลองใน Production
+
+ก่อนประกาศว่าระบบพร้อมใช้งานจริง ต้องผ่าน Production Readiness Checklist และได้รับการตรวจสอบนโยบายของหน่วยงาน
+
+---
+
+# 37. FINAL PROJECT OBJECTIVE
+
+สร้างระบบ YINGO E-SARABAN DIGITAL V2.0 ที่มีคุณสมบัติ:
+
+- ใช้งานจริงได้
+- เชื่อมต่อ Firebase จริง
+- ออกเลขทะเบียนไม่ซ้ำ
+- รองรับผู้ใช้หลายคน
+- ข้อมูลไม่สูญหายเมื่อ Refresh
+- มีระบบ Login จริง
+- อนุมัติบัญชีโดย Admin
+- กำหนดสิทธิ์ตามบทบาท
+- จำกัดการอ่านตามเจ้าของและผู้รับผิดชอบ
+- อัปโหลดและเปิดอ่านเอกสารจริง
+- มีคลังเอกสารแยกประเภท
+- ติดตามข้อสั่งการของ ผอ. แบบครบวงจร
+- แจ้งเตือน In-App และ Web Push
+- พิมพ์ทะเบียนและส่งออกรายงาน
+- ตรวจสอบประวัติย้อนหลัง
+- รองรับการสำรองข้อมูล
+- ใช้งานบนมือถือได้
+- เผยแพร่ผ่าน GitHub และ Vercel ได้
+- สามารถบำรุงรักษาและพัฒนาต่อได้
+
+ให้เริ่มดำเนินการตาม Master Prompt นี้ทันที โดยเริ่มจากการสร้างเอกสารข้อกำหนดและ Source Code ใน Phase 1 แล้วทดสอบส่วนที่สามารถทดสอบได้จริง
+
+END OF MASTER PROMPT

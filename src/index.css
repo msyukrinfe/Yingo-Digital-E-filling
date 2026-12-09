@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Prompt", "Sarabun", sans-serif;
+  --font-sans: "Sarabun", "Prompt", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #101B38;
+  --color-navy-900: #1E3562;
+  --color-navy-800: #244C80;
+  --color-gold-500: #DFB55C;
+  --color-gold-300: #F7E6B9;
+  --color-gold-600: #B45309;
+  --color-surface-canvas: #F1F5F9;
+  --color-surface-card: #FFFFFF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0F172A;
+    background-color: #F1F5F9;
+  }
+
+  body {
+    min-height: 100dvh;
+    overscroll-behavior-y: contain;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes brandFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes brandFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-fade-in {
+    animation: brandFadeIn 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .brand-float-slow {
+    animation: brandFloatSlow 7s ease-in-out infinite;
+  }
+
+  .brand-float-alt {
+    animation: brandFloatSlow 9s ease-in-out 1.2s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-fade-in,
+  .brand-float-slow,
+  .brand-float-alt {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* A4 Print Styles for Saraban Registers */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-family: "Sarabun", sans-serif !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  th, td {
+    border: 1px solid #334155 !important;
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+  }
+}

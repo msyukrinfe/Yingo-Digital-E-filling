@@ -1,0 +1,24 @@
+name = "yingo-saraban-edge-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Cloudflare Workers Free Plan ONLY (100,000 req/day, 10 ms CPU/invocation, Cron up to 3 triggers).
+# Do NOT enable KV, Durable Objects, Queues, R2, or Workers Paid features.
+
+[vars]
+FIREBASE_PROJECT_ID = "yingo-e-filling"
+FIREBASE_DATABASE_ID = "(default)"
+ALLOWED_ORIGINS = "https://yingo-e-filling.web.app,https://yingo-e-filling.firebaseapp.com,https://yingo-e-saraban.pages.dev,http://localhost:3000"
+
+# Scheduled Cron Trigger (Free tier allows up to 3 triggers, runs at 08:00 Asia/Bangkok = 01:00 UTC)
+[triggers]
+crons = ["0 1 * * *"]
+
+# Add these secrets via Cloudflare Dashboard (Settings > Variables & Secrets) or `npx wrangler secret put`:
+# - FIREBASE_CLIENT_EMAIL
+# - FIREBASE_PRIVATE_KEY
+# - GOOGLE_DRIVE_CLIENT_ID
+# - GOOGLE_DRIVE_CLIENT_SECRET
+# - GOOGLE_DRIVE_REFRESH_TOKEN
+# - GOOGLE_DRIVE_ROOT_FOLDER_ID (optional; auto-created if omitted)
+# - CRON_SECRET

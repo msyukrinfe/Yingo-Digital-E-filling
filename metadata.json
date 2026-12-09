@@ -1,0 +1,8 @@
+{
+  "name": "YINGO E-SARABAN DIGITAL V2.0",
+  "description": "ระบบงานสารบรรณดิจิทัล ศูนย์ส่งเสริมการเรียนรู้ระดับอำเภอยี่งอ (สกร.ระดับอำเภอยี่งอ)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
